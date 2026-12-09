@@ -1,11 +1,29 @@
 from fastapi import APIRouter
 
 from app.models import ClimateCondition
-from app.services.demo_data import get_conditions
+from app.services.weather_service import get_observations
 
 router = APIRouter(tags=["conditions"])
+
+DELHI = "Delhi, NCT of Delhi"
 
 
 @router.get("/conditions", response_model=ClimateCondition)
 def conditions() -> dict:
-    return get_conditions()
+    weather = get_observations()
+    observation = next(
+        (item for item in weather["observations"] if item["location"] == DELHI),
+        weather["observations"][0],
+    )
+    return {
+        "location": observation["location"],
+        "temperature": round(observation["temperature"], 1),
+        "humidity": round(observation["humidity"], 1),
+        "rainfall": round(observation["rainfall"], 1),
+        "air_quality": None,
+        "wind_speed": round(observation["wind_speed"], 1),
+        "pressure": round(observation["pressure"], 1),
+        "updated_at": observation.get("observed_at"),
+        "demo": False,
+        "source": weather["source"],
+    }

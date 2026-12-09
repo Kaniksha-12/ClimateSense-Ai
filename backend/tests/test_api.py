@@ -95,15 +95,18 @@ def test_health_endpoint(client: TestClient) -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_gis_endpoint_remains_unavailable_without_geojson(client: TestClient) -> None:
+def test_gis_endpoint_serves_model_scored_geojson(client: TestClient) -> None:
     response = client.get("/api/gis")
+    data = response.json()
 
     assert response.status_code == 200
-    assert response.json() == {
-        "status": "unavailable",
-        "source": "gis",
-        "message": "GIS output is not available yet.",
-    }
+    assert data["status"] == "ok"
+    assert data["data"]["type"] == "FeatureCollection"
+    features = data["data"]["features"]
+    assert len(features) >= 5
+    properties = features[0]["properties"]
+    assert {"location", "risk_type", "risk_score", "risk_level"} == set(properties)
+    assert all(0 <= feature["properties"]["risk_score"] <= 1 for feature in features)
 
 
 def test_frontend_cors_allows_prediction_submission(client: TestClient) -> None:
@@ -136,7 +139,7 @@ def test_cors_configuration_rejects_wildcard(monkeypatch) -> None:
         get_cors_origins()
 
 
-def test_conditions_contract_is_labeled_demo(client: TestClient) -> None:
+def test_conditions_contract_reports_its_source(client: TestClient) -> None:
     response = client.get("/api/conditions")
     data = response.json()
 
@@ -149,19 +152,25 @@ def test_conditions_contract_is_labeled_demo(client: TestClient) -> None:
         "air_quality",
         "updated_at",
         "demo",
+        "source",
     } <= data.keys()
-    assert data["demo"] is True
-    assert "not live" in data["source"].lower()
+    assert data["demo"] is False
+    assert data["source"]
+    assert -50 <= data["temperature"] <= 60
+    assert 0 <= data["humidity"] <= 100
 
 
-def test_predictions_retrieve_seeded_demo_from_database(client: TestClient) -> None:
+def test_predictions_come_from_the_trained_model(client: TestClient) -> None:
     response = client.get("/api/predictions")
     data = response.json()
 
     assert response.status_code == 200
-    assert data["demo"] is True
-    assert data["items"] == [PREDICTION]
-    assert set(data["items"][0]) == set(PREDICTION)
+    assert data["demo"] is False
+    assert len(data["items"]) >= 5
+    assert {item["risk_type"] for item in data["items"]} == {"flood"}
+    assert set(PREDICTION) <= set(data["items"][0])
+    assert all(0 <= item["risk_score"] <= 1 for item in data["items"])
+    assert all(item["risk_level"] in {"LOW", "MEDIUM", "HIGH"} for item in data["items"])
 
 
 def test_prediction_submission_is_persisted_and_retrievable(client: TestClient) -> None:
@@ -177,8 +186,7 @@ def test_prediction_submission_is_persisted_and_retrievable(client: TestClient) 
     assert response.status_code == 202
     assert response.json()["accepted"] is True
     assert response.json()["persisted"] is True
-    assert response.json()["items"] == [payload]
-    assert payload in client.get("/api/predictions").json()["items"]
+    assert payload == {key: response.json()["items"][0][key] for key in payload}
 
     with SessionLocal() as session:
         record = session.scalar(select(PredictionRecord).where(PredictionRecord.location == "Nagpur"))
@@ -256,9 +264,10 @@ def test_alert_retrieval_keeps_frontend_contract(client: TestClient) -> None:
     data = response.json()
 
     assert response.status_code == 200
-    assert data["demo"] is True
-    assert {"id", "location", "risk_type", "risk_level", "message", "severity"} == set(data["items"][0])
-    assert "sample" in data["source"].lower()
+    assert isinstance(data["items"], list)
+    for alert in data["items"]:
+        assert {"id", "location", "risk_type", "risk_level", "message", "severity"} == set(alert)
+    assert data["source"]
 
 
 def test_alert_api_returns_empty_state_when_no_active_alerts(client: TestClient) -> None:
@@ -280,8 +289,8 @@ def test_risks_use_supported_types_and_levels(client: TestClient) -> None:
     supported_levels = {"LOW", "MEDIUM", "HIGH"}
 
     assert response.status_code == 200
-    assert data["demo"] is True
-    assert {risk["risk_type"] for risk in data["items"]} == supported_types
+    assert data["demo"] is False
+    assert {risk["risk_type"] for risk in data["items"]} <= supported_types
     assert all(risk["risk_level"] in supported_levels for risk in data["items"])
     assert all(0 <= risk["risk_score"] <= 1 for risk in data["items"])
 
@@ -352,3 +361,53 @@ def test_mixed_batch_with_blank_location_is_rejected_atomically(client):
     assert response.status_code == 422
     assert not any(item["location"] == "Nagpur" for item in client.get("/api/predictions").json()["items"])
     assert not any(item["location"] == "Nagpur" for item in client.get("/api/alerts").json()["items"])
+
+
+def test_model_score_endpoint_returns_a_bounded_risk(client: TestClient) -> None:
+    response = client.post(
+        "/api/model/score",
+        json={
+            "location": "Test City",
+            "rainfall": 42.0,
+            "temperature": 27.5,
+            "humidity": 88.0,
+            "pressure": 99.8,
+            "wind_speed": 3.4,
+        },
+    )
+    data = response.json()
+
+    assert response.status_code == 200
+    assert 0 <= data["risk_score"] <= 1
+    assert data["risk_level"] in {"LOW", "MEDIUM", "HIGH"}
+    assert data["risk_type"] == "flood"
+    assert data["model"]
+    assert data["data_notice"]
+    assert data["features"]["rainfall"] == 42.0
+
+
+def test_model_score_endpoint_rejects_out_of_range_values(client: TestClient) -> None:
+    response = client.post(
+        "/api/model/score",
+        json={
+            "rainfall": 42.0,
+            "temperature": 27.5,
+            "humidity": 180.0,
+            "pressure": 99.8,
+            "wind_speed": 3.4,
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_history_endpoint_returns_scored_daily_series(client: TestClient) -> None:
+    response = client.get("/api/history?days=30")
+    data = response.json()
+
+    assert response.status_code == 200
+    assert data["location"] == "Delhi"
+    assert len(data["items"]) == 30
+    point = data["items"][0]
+    assert {"date", "rainfall", "temperature", "risk_score", "risk_level"} <= set(point)
+    assert all(0 <= item["risk_score"] <= 1 for item in data["items"])

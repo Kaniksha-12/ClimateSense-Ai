@@ -1,19 +1,24 @@
-import { useState } from 'react'
-import { MapPin, Waves, CloudRain, Activity, Droplets, Wind, Gauge, Map, Radio } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import AlertList from '../components/AlertList.jsx'
-import ConditionOverview from '../components/ConditionOverview.jsx'
+import AmbientBackground from '../components/AmbientBackground.jsx'
+import CityStrip from '../components/CityStrip.jsx'
+import DetailsCard from '../components/DetailsCard.jsx'
 import Header from '../components/Header.jsx'
 import MapPanel from '../components/MapPanel.jsx'
 import Navigation from '../components/Navigation.jsx'
-import PredictionTable from '../components/PredictionTable.jsx'
-import RiskOverview from '../components/RiskOverview.jsx'
+import QuoteCard from '../components/QuoteCard.jsx'
+import RiskChecker from '../components/RiskChecker.jsx'
+import CinematicJourney from '../components/CinematicJourney.jsx'
+import TrendCard from '../components/TrendCard.jsx'
 import useApiResource from '../hooks/useApiResource.js'
+import useScrollEffects from '../hooks/useScrollEffects.js'
 import {
   getAlerts,
   getConditions,
   getGIS,
   getHealth,
-  getPredictions,
+  getHistory,
+  getModelInfo,
   getRisks,
 } from '../services/api.js'
 
@@ -21,17 +26,22 @@ function Dashboard() {
   const health = useApiResource(getHealth)
   const gis = useApiResource(getGIS)
   const conditions = useApiResource(getConditions)
-  const predictions = useApiResource(getPredictions)
   const risks = useApiResource(getRisks)
   const alerts = useApiResource(getAlerts)
-  const [riskFilter, setRiskFilter] = useState('all')
+  const history = useApiResource(getHistory)
+  const model = useApiResource(getModelInfo)
+
+  useScrollEffects()
 
   const apiStatus = health.status === 'loading'
     ? 'connecting'
     : health.data?.status === 'ok' ? 'connected' : 'unavailable'
 
+  const cityCount = risks.data?.items?.length ?? 9
+
   return (
     <div className="app-shell">
+      <AmbientBackground />
       <a className="skip-link" href="#main-content">Skip to dashboard</a>
       <Header apiStatus={apiStatus} onRetry={health.retry} />
       <div className="dashboard-layout">
@@ -40,30 +50,27 @@ function Dashboard() {
           <Navigation />
           <div className="sidebar-note">
             <span className="sidebar-note-mark"><MapPin size={15} aria-hidden="true" /></span>
-            <span><strong>{conditions.data?.location ?? 'Regional view'}</strong><small>Configured data location</small></span>
+            <span><strong>{conditions.data?.location ?? 'Delhi, NCT of Delhi'}</strong><small>Live observation</small></span>
           </div>
         </aside>
 
         <main className="main-content" id="main-content">
-<p className="demo-note">Demonstration dashboard. Sample values only, not live monitoring or verified predictions.</p>
-          <section className="intro" id="overview" aria-labelledby="overview-title">
-            <div className="intro-copy">
-              <span className="section-kicker">WATER INTELLIGENCE / INDIA</span>
-              <h1 id="overview-title">Understand Water. Anticipate Risk.</h1>
-              <p>Explore rainfall conditions, spatial signals and climate-risk indicators in one workspace.</p>
+          <span className="scroll-progress" aria-hidden="true" />
+          <CinematicJourney risks={risks} />
+          <div data-reveal><CityStrip resource={risks} /></div>
+          <div className="panel-grid" data-reveal>
+            <TrendCard resource={history} />
+            <div className="panel-stack">
+              <DetailsCard conditions={conditions} model={model} risks={risks} />
             </div>
-          </section>
-
-          <div className="dashboard-content">
-            <ConditionOverview resource={conditions} />
-            <RiskOverview resource={risks} filter={riskFilter} onFilterChange={setRiskFilter} />
-            <PredictionTable resource={predictions} filter={riskFilter} onFilterChange={setRiskFilter} />
-            <MapPanel resource={gis} />
-            <AlertList resource={alerts} />
           </div>
+          <div data-reveal><QuoteCard cities={cityCount} /></div>
+          <div data-reveal><RiskChecker /></div>
+          <div data-reveal><MapPanel resource={gis} /></div>
+          <div data-reveal><AlertList resource={alerts} /></div>
           <footer className="page-footer">
             <span>ClimateSense AI <span className="footer-divider">/</span> India Water Intelligence</span>
-            <span>Climate and geospatial intelligence workspace</span>
+            <span>Model trained on synthetic demo labels · live weather inputs</span>
           </footer>
         </main>
       </div>

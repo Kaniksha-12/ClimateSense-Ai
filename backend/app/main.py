@@ -1,30 +1,34 @@
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-from app.routes import alerts, conditions, gis, predictions, risks
+from app.routes import alerts, conditions, gis, history, model, predictions, risks
 from app.config import get_cors_origins
-from app.db.database import SessionLocal, initialize_database
-from app.services.prediction_service import seed_demo_prediction
+from app.db.database import initialize_database
+
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     initialize_database()
-    with SessionLocal() as session:
-        seed_demo_prediction(session)
     yield
 
 
 app = FastAPI(
     title="ClimateSense AI API",
-    description="Integration-ready dashboard API with explicitly labeled demonstration data.",
-    version="0.2.0",
+    description=(
+        "Flood-risk intelligence API: the trained model scores live weather observations, "
+        "with an explicitly labeled demo-grade model notice."
+    ),
+    version="0.3.0",
     lifespan=lifespan,
 )
 
@@ -41,6 +45,8 @@ app.include_router(gis.router, prefix="/api")
 app.include_router(predictions.router, prefix="/api")
 app.include_router(risks.router, prefix="/api")
 app.include_router(alerts.router, prefix="/api")
+app.include_router(model.router, prefix="/api")
+app.include_router(history.router, prefix="/api")
 
 
 @app.get("/api/health", tags=["system"])
@@ -59,3 +65,20 @@ async def request_validation_error(
             "errors": jsonable_encoder(exc.errors()),
         },
     )
+
+
+if FRONTEND_DIST.is_dir():
+    assets_dir = FRONTEND_DIST / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    def dashboard() -> FileResponse:
+        return FileResponse(FRONTEND_DIST / "index.html")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def dashboard_assets(path: str) -> FileResponse:
+        candidate = FRONTEND_DIST / path
+        if candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(FRONTEND_DIST / "index.html")

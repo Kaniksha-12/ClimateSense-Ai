@@ -63,3 +63,38 @@ def get_alerts(session: Session) -> dict:
         source = "Alerts from persisted prediction submissions; not live monitoring."
 
     return {"demo": demo, "source": source, "items": items}
+
+
+def sync_alerts_for_scores(session: Session, items: list[dict]) -> None:
+    """Create an active alert for every HIGH model score that does not have one yet."""
+    created = False
+    for item in items:
+        if item.get("risk_level") != "HIGH":
+            continue
+        existing = session.scalar(
+            select(AlertRecord).where(
+                AlertRecord.location == item["location"],
+                AlertRecord.risk_type == item["risk_type"],
+                AlertRecord.risk_level == item["risk_level"],
+                AlertRecord.active.is_(True),
+            )
+        )
+        if existing is not None:
+            continue
+        risk_label = str(item["risk_type"]).replace("_", " ")
+        session.add(
+            AlertRecord(
+                location=item["location"],
+                risk_type=item["risk_type"],
+                risk_level=item["risk_level"],
+                message=(
+                    f"High {risk_label} risk detected in {item['location']} "
+                    f"(model score {item['risk_score']:.2f})."
+                ),
+                severity=item["risk_level"],
+                is_demo=False,
+            )
+        )
+        created = True
+    if created:
+        session.commit()

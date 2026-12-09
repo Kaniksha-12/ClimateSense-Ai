@@ -8,7 +8,7 @@ function ConditionOverview({ resource }) {
     { label: 'Temperature', value: conditions.temperature, unit: '°C', icon: Thermometer, tone: 'moss' },
     { label: 'Humidity', value: conditions.humidity, unit: '%', icon: Droplets, tone: 'blue' },
     { label: 'Rainfall', value: conditions.rainfall, unit: 'mm', icon: CloudSun, tone: 'clay' },
-    { label: 'Air quality', value: conditions.air_quality, unit: 'AQI', icon: Wind, tone: 'sage' },
+    { label: 'Wind speed', value: conditions.wind_speed ?? '–', unit: 'm/s', icon: Wind, tone: 'sage' },
   ]
 
   return (
@@ -26,15 +26,15 @@ function ConditionOverview({ resource }) {
         {values?.length ? (
           <div className="stat-grid">
             {values.map((item) => (
-              <StatCard key={item.label} {...item} note={conditions.demo ? 'Preview snapshot' : 'Reported dataset value'} />
+              <StatCard key={item.label} {...item} note={conditions.demo ? 'Preview snapshot' : 'Live observation'} />
             ))}
           </div>
         ) : (
           <div className="empty-state"><strong>No conditions available</strong><span>The conditions API returned no values.</span></div>
         )}
       </ResourceState>
-      {resource.status === 'success' && conditions?.demo && (
-        <p className="demo-note">Preview snapshot · these readings are illustrative, not live observations.</p>
+      {resource.status === 'success' && conditions?.source && (
+        <p className="demo-note">{conditions.source}</p>
       )}
     </section>
   )

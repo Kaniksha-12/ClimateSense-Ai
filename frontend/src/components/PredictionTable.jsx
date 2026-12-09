@@ -2,7 +2,7 @@ import FilterTabs from './FilterTabs.jsx'
 import ResourceState from './ResourceState.jsx'
 import { filterByRiskType } from '../utils/riskFilter.js'
 
-function PredictionTable({ resource, filter, onFilterChange }) {
+function PredictionTable({ resource, filter, onFilterChange, types }) {
   const predictions = resource.data?.items ?? []
   const filteredPredictions = filterByRiskType(predictions, filter)
 
@@ -10,7 +10,7 @@ function PredictionTable({ resource, filter, onFilterChange }) {
     <section className="dashboard-section" id="predictions" aria-labelledby="predictions-title">
       <div className="section-heading prediction-heading">
         <div><span className="section-kicker">MODEL OUTPUT</span><h2 id="predictions-title">Predictions</h2></div>
-        <FilterTabs value={filter} onChange={onFilterChange} label="Filter predictions by risk type" />
+        <FilterTabs value={filter} onChange={onFilterChange} label="Filter predictions by risk type" types={types} />
       </div>
       <ResourceState
         status={resource.status}
@@ -37,7 +37,7 @@ function PredictionTable({ resource, filter, onFilterChange }) {
         ) : (
           <div className="empty-state">
             <strong>{predictions.length ? 'No predictions for this category' : 'No predictions available'}</strong>
-            <span>{predictions.length ? 'Choose another risk type to see its records.' : 'Awaiting ML integration. No model output is connected.'}</span>
+            <span>{predictions.length ? 'Choose another risk type to see its records.' : 'The model returned no predictions for the current observations.'}</span>
           </div>
         )}
       </ResourceState>

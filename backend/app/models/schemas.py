@@ -27,7 +27,9 @@ class ClimateCondition(StrictModel):
     temperature: float
     humidity: float
     rainfall: float
-    air_quality: int
+    air_quality: int | None = None
+    wind_speed: float | None = None
+    pressure: float | None = None
     updated_at: datetime | None = None
     demo: bool
     source: str
@@ -38,6 +40,10 @@ class Risk(StrictModel):
     risk_type: RiskType
     risk_score: float = Field(ge=0, le=1)
     risk_level: RiskLevel
+    temperature: float | None = None
+    humidity: float | None = None
+    rainfall: float | None = None
+    wind_speed: float | None = None
 
 
 class Prediction(Risk):
@@ -96,3 +102,42 @@ class GISUnavailable(StrictModel):
 
 
 GISResponse = GISAvailable | GISUnavailable
+
+
+class ModelScoreRequest(StrictModel):
+    location: str | None = Field(default=None, max_length=160)
+    rainfall: float = Field(ge=0, le=2000, description="Rainfall in millimetres")
+    temperature: float = Field(ge=-50, le=60, description="Temperature in Celsius")
+    humidity: float = Field(ge=0, le=100, description="Relative humidity in percent")
+    pressure: float = Field(ge=50, le=110, description="Surface pressure in kPa")
+    wind_speed: float = Field(ge=0, le=120, description="Wind speed in m/s")
+
+
+class ModelScoreResponse(StrictModel):
+    location: str
+    risk_type: RiskType
+    risk_score: float = Field(ge=0, le=1)
+    risk_level: RiskLevel
+    model: str
+    data_notice: str | None = None
+    low_risk_threshold: float
+    high_risk_threshold: float
+    features: dict[str, float | None]
+
+
+class HistoryPoint(StrictModel):
+    date: str
+    rainfall: float
+    temperature: float
+    humidity: float
+    wind_speed: float
+    pressure: float
+    risk_score: float = Field(ge=0, le=1)
+    risk_level: RiskLevel
+
+
+class HistoryResponse(StrictModel):
+    location: str
+    demo: bool
+    source: str
+    items: list[HistoryPoint]

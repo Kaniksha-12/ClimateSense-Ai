@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Activity, AlertTriangle, CloudSun, Layers3, ShieldCheck, Sparkles } from 'lucide-react'
+import { Activity, AlertTriangle, Layers3, MapPin, Sparkles } from 'lucide-react'
 
 const sections = [
   { label: 'Overview', href: '#overview', icon: Activity },
-  { label: 'Water & Weather', href: '#conditions', icon: CloudSun },
-  { label: 'Risk Output', href: '#predictions', icon: Sparkles },
-  { label: 'Risk Indicators', href: '#risk-analysis', icon: ShieldCheck },
-  { label: 'GIS & Flood Map', href: '#gis-map', icon: Layers3 },
+  { label: 'City risk', href: '#cities', icon: MapPin },
+  { label: 'Run the model', href: '#risk-checker', icon: Sparkles },
+  { label: 'GIS & flood map', href: '#gis-map', icon: Layers3 },
   { label: 'Alerts', href: '#alerts', icon: AlertTriangle },
 ]
 
@@ -24,7 +23,7 @@ function Navigation() {
       {sections.map(({ label, href, icon: Icon }) => (
         <a
           aria-current={activeSection === href ? 'location' : undefined}
-          className={`nav-item${activeSection === href ? ' active' : ''}`}
+          className={'nav-item' + (activeSection === href ? ' active' : '')}
           href={href}
           key={href}
         >

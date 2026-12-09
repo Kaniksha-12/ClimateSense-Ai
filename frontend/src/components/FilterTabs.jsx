@@ -1,23 +1,27 @@
-const filters = [
-  { value: 'all', label: 'All' },
-  { value: 'flood', label: 'Flood' },
-  { value: 'drought', label: 'Drought' },
-  { value: 'heatwave', label: 'Heatwave' },
-  { value: 'air_quality', label: 'Air Quality' },
-]
+const LABELS = {
+  all: 'All',
+  flood: 'Flood',
+  drought: 'Drought',
+  heatwave: 'Heatwave',
+  air_quality: 'Air Quality',
+}
 
-function FilterTabs({ value, onChange, label = 'Filter by risk type' }) {
+const defaultTypes = ['flood', 'drought', 'heatwave', 'air_quality']
+
+function FilterTabs({ value, onChange, label = 'Filter by risk type', types = defaultTypes }) {
+  const options = ['all', ...types.filter((type, index) => types.indexOf(type) === index)]
+
   return (
     <div className="filter-tabs" role="group" aria-label={label}>
-      {filters.map((filter) => (
+      {options.map((option) => (
         <button
-          aria-pressed={value === filter.value}
-          className={value === filter.value ? 'selected' : ''}
-          key={filter.value}
-          onClick={() => onChange(filter.value)}
+          aria-pressed={value === option}
+          className={value === option ? 'selected' : ''}
+          key={option}
+          onClick={() => onChange(option)}
           type="button"
         >
-          {filter.label}
+          {LABELS[option] ?? option}
         </button>
       ))}
     </div>

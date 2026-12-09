@@ -21,7 +21,7 @@ backend/data/*.sqlite3
 
 # Node
 node_modules/
-dist/
+# frontend/dist/ is committed on purpose: the API serves the built dashboard.
 
 # IDE / OS
 .vscode/

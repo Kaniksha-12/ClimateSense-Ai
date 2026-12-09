@@ -3,7 +3,7 @@ import ResourceState from './ResourceState.jsx'
 import RiskCard from './RiskCard.jsx'
 import { filterByRiskType } from '../utils/riskFilter.js'
 
-function RiskOverview({ resource, filter, onFilterChange }) {
+function RiskOverview({ resource, filter, onFilterChange, types }) {
   const risks = resource.data?.items ?? []
   const filteredRisks = filterByRiskType(risks, filter)
 
@@ -11,7 +11,7 @@ function RiskOverview({ resource, filter, onFilterChange }) {
     <section className="dashboard-section" id="risk-analysis" aria-labelledby="risk-title">
       <div className="section-heading risk-heading">
         <div><span className="section-kicker">RISK REGISTER</span><h2 id="risk-title">Risk analysis</h2></div>
-        <FilterTabs value={filter} onChange={onFilterChange} label="Filter risk analysis by type" />
+        <FilterTabs value={filter} onChange={onFilterChange} label="Filter risk analysis by type" types={types} />
       </div>
       <ResourceState
         status={resource.status}
@@ -32,7 +32,7 @@ function RiskOverview({ resource, filter, onFilterChange }) {
           </div>
         )}
       </ResourceState>
-      {resource.status === 'success' && resource.data?.demo && <p className="demo-note">Illustrative API records only. Risk scores are not real assessments.</p>}
+      {resource.status === 'success' && resource.data?.source && <p className="demo-note">{resource.data.source}</p>}
     </section>
   )
 }
