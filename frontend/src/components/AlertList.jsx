@@ -6,12 +6,12 @@ function AlertList({ resource }) {
 
   return (
     <section className="dashboard-section" id="alerts" aria-labelledby="alerts-title">
-      <div className="section-heading">
-        <div>
-          <span className="section-kicker">Alerts</span>
-          <h2 id="alerts-title">{alerts.length ? 'What the index flagged.' : 'Nothing to flag today.'}</h2>
+      <div className="ig-section-head">
+        <div className="ig-head-row">
+          <span className="ig-kicker">Alerts</span>
+          {resource.status === 'success' && <span className="section-count">{alerts.length} {alerts.length === 1 ? 'alert' : 'alerts'}</span>}
         </div>
-        {resource.status === 'success' && <span className="section-count">{alerts.length} {alerts.length === 1 ? 'alert' : 'alerts'}</span>}
+        <h2 id="alerts-title" className="ig-headline ig-headline--sm">{alerts.length ? 'What the index flagged.' : 'Nothing to flag today.'}</h2>
       </div>
       <ResourceState
         status={resource.status}

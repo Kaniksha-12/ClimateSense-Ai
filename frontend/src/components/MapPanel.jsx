@@ -8,9 +8,12 @@ function MapPanel({ resource }) {
 
   return (
     <section className="dashboard-section" id="gis-map" aria-labelledby="map-title">
-      <div className="section-heading">
-        <div><span className="section-kicker">The map</span><h2 id="map-title">The same nine cities, on a map.</h2></div>
-        <span className="integration-tag"><Layers3 size={13} aria-hidden="true" /> GIS STATUS</span>
+      <div className="ig-section-head">
+        <div className="ig-head-row">
+          <span className="ig-kicker">The map</span>
+          <span className="integration-tag"><Layers3 size={13} aria-hidden="true" /> GIS STATUS</span>
+        </div>
+        <h2 id="map-title" className="ig-headline ig-headline--sm">The same nine cities, on a map.</h2>
       </div>
       <ResourceState
         status={resource.status}

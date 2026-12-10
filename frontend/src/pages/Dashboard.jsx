@@ -50,15 +50,15 @@ function Dashboard() {
         <span className="scroll-progress" aria-hidden="true" />
         <CinematicJourney risks={risks} />
 
-        <section className="band band-light">
+        <section className="band band-light band-seam-in-light">
           <CityStrip resource={risks} />
         </section>
 
-        <section className="band band-dark">
+        <section className="band band-dark band-seam-in">
           <MethodNote resource={screen} />
         </section>
 
-        <section className="band band-dark band-dark--inset">
+        <section className="band band-dark band-dark--inset band-seam-out">
           <div className="ig-inset-grid">
             <div className="ig-inset"><RiskChecker screen={screen} /></div>
             <div className="ig-inset ig-inset--stack">

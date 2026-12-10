@@ -1572,3 +1572,82 @@ a:focus-visible,
 .band-light .map-status span { background: #b39a5c; }
 .band-light .map-status.ready { color: #4c7752; }
 .band-light .map-status.ready span { background: #5f8d64; }
+
+/* --- one heading rhythm across every section --- */
+.ig-section-head { gap: 14px; margin-bottom: clamp(24px, 3.2vw, 44px); }
+.ig-head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 16px; }
+.ig-section-head--sub { gap: 10px; margin-bottom: 16px; }
+.ig-subhead { margin: 0; color: #10160f; font-family: Manrope, sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+.ig-inset .ig-subhead { color: #f2f5ec; }
+.replay-heading h3 { margin: 0; }
+.ig-card-top { align-items: baseline; }
+.ig-card-top .ig-badge { align-self: center; }
+
+/* --- every block shares one container: same max-width, same gutters, same edges --- */
+.band > .panel-card { width: 100%; max-width: 1180px; margin-left: auto; margin-right: auto; }
+.quote-copy { padding: 22px 0 26px; }
+.page-footer { width: 100%; margin: 0 auto; padding: 22px max(clamp(20px, 5vw, 64px), calc((100% - 1180px) / 2)) 34px; }
+
+/* ===== one palette: cream, near-black, one teal-green accent, one navy ===== */
+:root {
+  --cream: #f2f0e8;
+  --cream-2: #faf8f1;
+  --ink: #050f18;
+  --ink-2: #0a1a26;
+  --navy: #0b2538;
+  --navy-2: #061522;
+  --accent: #2fc8b0;
+  --accent-ink: #1f7a66;
+  --accent-on-dark: #7fc9b4;
+  --accent-soft: rgba(47, 200, 176, .16);
+}
+.band-light { background-color: var(--cream); }
+.band-dark { background-color: var(--ink); }
+.ig-inset { background: var(--ink-2); }
+.page-footer { background: var(--cream); }
+
+/* soft seams so light and dark bands blend instead of stacking */
+.band-seam-in { background-image: linear-gradient(180deg, var(--cream) 0, rgba(242, 240, 232, 0) clamp(90px, 12vw, 190px)); }
+.band-seam-out { background-image: linear-gradient(0deg, var(--cream) 0, rgba(242, 240, 232, 0) clamp(90px, 12vw, 190px)); }
+.band-seam-in-light { background-image: linear-gradient(180deg, #03111c 0, rgba(3, 17, 28, 0) clamp(90px, 12vw, 190px)); }
+
+/* accent and kickers are the same family */
+.section-kicker { color: var(--accent-ink); }
+.section-kicker::before { background: var(--accent); }
+.ig-kicker { color: var(--accent-ink); }
+.band-dark .ig-kicker,
+.ig-inset .ig-kicker { color: var(--accent-on-dark); }
+.ig-num { color: var(--accent-ink); }
+.ig-dark-card .ig-num { color: var(--accent-on-dark); }
+.ig-badge.low { color: var(--accent-ink); }
+.pill-dot { background: var(--accent-ink); }
+.pill-dot.connected { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.quote-kicker { color: var(--accent); }
+
+/* the map sits on the same navy, with the same accent */
+.map-panel { border-color: rgba(47, 200, 176, .18); background: var(--navy); }
+.map-visual,
+.map-available .map-visual {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(47, 200, 176, .16), transparent 42%),
+    repeating-radial-gradient(ellipse at 50% 100%, transparent 0 19px, rgba(47, 200, 176, .06) 20px 21px),
+    var(--navy-2);
+}
+.map-symbol { border-color: rgba(47, 200, 176, .3); background: rgba(6, 21, 34, .78); color: var(--accent); box-shadow: 0 0 35px rgba(47, 200, 176, .1); }
+.map-copy h3 { color: #e9f4f7; }
+.map-copy p { color: #9db4c0; }
+.map-meta { color: var(--accent-on-dark); }
+.map-status.ready { color: var(--accent-on-dark); }
+.map-status.ready span { background: var(--accent); }
+.integration-tag,
+.band-light .integration-tag { color: var(--accent-ink); }
+.band-dark .integration-tag,
+.ig-inset .integration-tag { color: var(--accent-on-dark); }
+
+/* head rows run the full content width so right-side tags line up with the section edge */
+.ig-section-head { max-width: none; }
+.ig-section-head > .ig-headline,
+.ig-section-head > .ig-lede,
+.ig-section-head > .ig-kicker,
+.ig-section-head > .aside-note { max-width: 880px; }
+.ig-section-head > .ig-head-row { width: 100%; }

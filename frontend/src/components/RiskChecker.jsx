@@ -66,7 +66,7 @@ function RiskChecker({ screen }) {
 
   return (
     <section className="dashboard-section ig-panel" id="risk-checker" aria-labelledby="risk-checker-title">
-      <div className="ig-section-head ig-section-head--tight">
+      <div className="ig-section-head">
         <span className="ig-kicker">Rain goes in, number comes out</span>
         <h2 id="risk-checker-title" className="ig-headline ig-headline--sm">Type in some rain and see what the index says.</h2>
         <p className="ig-lede">Pick a city, add today&apos;s rain and the last seven days. Soil moisture comes from that city&apos;s live NASA POWER record, so the rain numbers are the only ones you are making up.</p>
@@ -120,12 +120,12 @@ function RiskChecker({ screen }) {
       )}
 
       <div className="replay-block">
-        <div className="section-heading replay-heading">
-          <div>
+        <div className="ig-section-head ig-section-head--sub replay-heading">
+          <div className="ig-head-row">
             <span className="ig-kicker">One day that actually flooded</span>
-            <h3>Replay a day when it actually flooded.</h3>
+            <span className="integration-tag"><History size={13} aria-hidden="true" /> INDIA FLOOD INVENTORY</span>
           </div>
-          <span className="integration-tag"><History size={13} aria-hidden="true" /> INDIA FLOOD INVENTORY</span>
+          <h3 className="ig-subhead">Replay a day when it actually flooded.</h3>
         </div>
         <span className="aside-note aside-note--dark">
           pick 2 december 2015. chennai scores 0.99 that day. every other city stays low, which is the whole project in one screenshot.
