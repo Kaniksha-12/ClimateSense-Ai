@@ -7,7 +7,10 @@ function AlertList({ resource }) {
   return (
     <section className="dashboard-section" id="alerts" aria-labelledby="alerts-title">
       <div className="section-heading">
-        <div><span className="section-kicker">Alerts</span><h2 id="alerts-title">Alerts</h2></div>
+        <div>
+          <span className="section-kicker">Alerts</span>
+          <h2 id="alerts-title">{alerts.length ? 'What the index flagged.' : 'Nothing to flag today.'}</h2>
+        </div>
         {resource.status === 'success' && <span className="section-count">{alerts.length} {alerts.length === 1 ? 'alert' : 'alerts'}</span>}
       </div>
       <ResourceState
