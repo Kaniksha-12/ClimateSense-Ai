@@ -1550,3 +1550,25 @@ a:focus-visible,
   .risk-checker-fields { grid-template-columns: minmax(0, 1fr); }
 }
 .ig-inset .aside-note { margin: 4px 0 12px; }
+
+/* --- light bands: dark text on cream, so headings and empty states are readable --- */
+.band-light .section-heading h2 { color: #1d2a20; }
+.band-light .section-kicker { color: #5f7f66; }
+.band-light .section-count,
+.band-light .section-location { color: #6d7a6b; }
+.band-light .empty-state { border-color: #dfe1d6; background: rgba(255, 255, 255, 0.72); }
+.band-light .empty-state strong { color: #465347; }
+.band-light .empty-state span { color: #6f776c; }
+.band-light .alert-empty-state { color: #4f7a5c; }
+
+/* --- sections inside a band keep one rhythm; the coverage card is a sibling, not a tag-along --- */
+.band > .panel-card { margin-top: clamp(40px, 5vw, 72px); }
+
+/* --- the coverage photo stays inside its rounded card --- */
+.quote-card { overflow: hidden; }
+.quote-photo { inset: 0; transform: scale(1.02); }
+.band-light .integration-tag { color: #5a6b58; }
+.band-light .map-status { color: #8a6d2f; }
+.band-light .map-status span { background: #b39a5c; }
+.band-light .map-status.ready { color: #4c7752; }
+.band-light .map-status.ready span { background: #5f8d64; }
