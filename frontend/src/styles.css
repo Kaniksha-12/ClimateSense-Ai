@@ -1521,3 +1521,15 @@ a:focus-visible,
 .ig-dark-card .ig-card-title { min-height: 2.35em; }
 .ig-dark-card .ig-chips--tags { align-self: end; margin-top: 6px; }
 .ig-grid--cities .ig-card { grid-template-rows: auto auto auto auto 1fr auto; }
+
+/* handwritten-style asides */
+.aside-note { display: inline-flex; max-width: 340px; align-items: flex-start; gap: 8px; margin-top: 6px; color: #7a6a4f; font-family: Georgia, "Times New Roman", serif; font-size: 13px; font-style: italic; line-height: 1.5; transform: rotate(-1.4deg); }
+.aside-note svg { flex: none; margin-top: 3px; }
+.aside-note--dark { color: #c9b48b; margin: 22px 0 0; }
+.journey-aside { display: inline-flex; max-width: 320px; align-items: flex-start; gap: 7px; margin-top: 14px; color: #f3e6c8; font-family: Georgia, "Times New Roman", serif; font-size: 13px; font-style: italic; line-height: 1.45; transform: rotate(-1.6deg); text-shadow: 0 1px 12px rgba(0, 0, 0, .55); }
+.journey-aside svg { flex: none; margin-top: 2px; }
+.trend-rain-bar { fill: rgba(120, 200, 230, .45); }
+
+/* the rewritten hero headline is longer, so trim the display size a touch */
+.journey-copy h1 { font-size: clamp(30px, 4.1vw, 54px); letter-spacing: -1.8px; line-height: 1.04; }
+@media (max-width: 900px) { .journey-copy h1 { font-size: clamp(26px, 7vw, 38px); letter-spacing: -1px; } }

@@ -76,7 +76,7 @@ function Dashboard() {
 
         <footer className="page-footer">
           <span>ClimateSense AI <span className="footer-divider">/</span> India Water Intelligence</span>
-          <span>NASA POWER rainfall + soil moisture · backtested on the India Flood Inventory v3 · a stress screen, not a forecast</span>
+          <span>Built with NASA POWER daily rainfall and the India Flood Inventory v3. A stress screen, not a flood forecast.</span>
         </footer>
       </main>
     </div>

@@ -11,14 +11,14 @@ function DetailsCard({ conditions, model, risks }) {
     { icon: Wind, label: 'Wind speed', value: c ? (c.wind_speed === undefined || c.wind_speed === null ? '—' : c.wind_speed.toFixed(1)) + ' m/s' : '—' },
     { icon: CloudRain, label: 'Rainfall today', value: c ? c.rainfall.toFixed(1) + ' mm' : '—' },
     { icon: Gauge, label: 'Pressure', value: c ? (c.pressure === undefined || c.pressure === null ? '—' : c.pressure.toFixed(1)) + ' kPa' : '—' },
-    { icon: Compass, label: 'Flood-stress index, top city', value: top ? top.risk_score.toFixed(2) + ' ' + top.risk_level : '—' },
-    { icon: Gauge, label: 'Screen score for that city', value: top && top.model_probability !== null && top.model_probability !== undefined ? (top.model_probability * 100).toFixed(1) + '% event-day' : '—' },
+    { icon: Compass, label: 'Top city by index', value: top ? top.risk_score.toFixed(2) + ' ' + top.risk_level : '—' },
+    { icon: Gauge, label: 'Model chance of a flood day', value: top && top.model_probability !== null && top.model_probability !== undefined ? (top.model_probability * 100).toFixed(1) + '% event-day' : '—' },
   ]
 
   return (
     <section className="panel-card details-card" aria-labelledby="details-title">
       <div className="panel-head">
-        <div><span className="section-kicker">OBSERVATION</span><h2 id="details-title">Conditions &amp; model</h2></div>
+        <div><span className="section-kicker">OBSERVATION</span><h2 id="details-title">Today&apos;s numbers</h2></div>
       </div>
       <ul className="detail-list">
         {rows.map(({ icon: Icon, label, value }) => (
@@ -30,9 +30,9 @@ function DetailsCard({ conditions, model, risks }) {
         ))}
       </ul>
       <div className="detail-model">
-        <strong>{top ? 'Rainfall + soil-moisture screen' : 'Flood-stress screen'}</strong>
+        <strong>How to read this</strong>
         <span>{top && top.data_as_of ? 'NASA POWER record through ' + top.data_as_of : 'loading the screen'}</span>
-        <small>Index: 7-day rain 60%, 30-day rain 25%, 1-day rain 15%, scaled by root-zone soil moisture. LOW &lt; 0.55, MEDIUM 0.55-0.80, HIGH &ge; 0.80.</small>
+        <small>Index: 7-day rain 60%, 30-day rain 25%, 1-day rain 15%, scaled by root-zone soil moisture. LOW under 0.55, MEDIUM 0.55 to 0.80, HIGH from 0.80. The chance figure comes from the trained model and is usually small, which is correct.</small>
       </div>
     </section>
   )

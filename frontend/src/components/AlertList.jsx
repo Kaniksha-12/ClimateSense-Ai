@@ -7,7 +7,7 @@ function AlertList({ resource }) {
   return (
     <section className="dashboard-section" id="alerts" aria-labelledby="alerts-title">
       <div className="section-heading">
-        <div><span className="section-kicker">NOTICE FEED</span><h2 id="alerts-title">Alerts</h2></div>
+        <div><span className="section-kicker">Alerts</span><h2 id="alerts-title">Alerts</h2></div>
         {resource.status === 'success' && <span className="section-count">{alerts.length} {alerts.length === 1 ? 'alert' : 'alerts'}</span>}
       </div>
       <ResourceState
@@ -36,7 +36,7 @@ function AlertList({ resource }) {
           <div className="empty-state alert-empty-state">
             <ShieldCheck size={20} aria-hidden="true" />
             <strong>No active alerts</strong>
-            <span>{resource.data?.demo ? 'No other sample alerts are available.' : 'The alert feed returned no active notices.'}</span>
+            <span>Nothing active right now. In December that is the expected answer.</span>
           </div>
         )}
       </ResourceState>

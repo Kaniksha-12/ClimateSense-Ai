@@ -1,3 +1,4 @@
+import threading
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -16,9 +17,20 @@ from app.db.database import initialize_database
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
+def _warm_stress_cache() -> None:
+    """Fill the per-city NASA POWER cache before the first request asks for it."""
+    try:
+        from app.services.stress_service import all_cities
+
+        all_cities()
+    except Exception:  # pragma: no cover - warming is best effort
+        pass
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     initialize_database()
+    threading.Thread(target=_warm_stress_cache, daemon=True).start()
     yield
 
 

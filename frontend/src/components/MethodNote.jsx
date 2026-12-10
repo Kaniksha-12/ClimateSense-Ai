@@ -10,26 +10,26 @@ function MethodNote({ resource }) {
   const cards = [
     {
       num: '01 /',
-      label: 'The index',
-      title: 'Rain weighted, soil modulated',
-      body: data?.method ?? 'Loading the method…',
+      label: 'What goes in',
+      title: 'Rain does most of the work. Wet soil makes it worse.',
+      body: '7-day rain counts 60%, 30-day rain 25%, today\'s rain 15%. Each one is scored against the same city\'s own record, so a median day scores zero and the wettest day on record scores one. Root-zone soil moisture then scales the result between 55% and 100%, because rain on already wet ground is the version that floods.',
       chips: ['7-day rain 60%', '30-day rain 25%', '1-day rain 15%', 'Soil modulation 45%'],
     },
     {
       num: '02 /',
-      label: 'Checked against real floods',
-      title: indexStats ? `${indexStats.mean_index_event_days.toFixed(2)} on flood days, ${indexStats.mean_index_ordinary_days.toFixed(2)} otherwise` : '—',
+      label: 'What it got right',
+      title: indexStats ? `${indexStats.mean_index_event_days.toFixed(2)} on flood days, ${indexStats.mean_index_ordinary_days.toFixed(2)} on ordinary days.` : '—',
       body: indexStats
-        ? `${indexStats.event_days.toLocaleString()} documented flood days against ${(indexStats.scored_days - indexStats.event_days).toLocaleString()} ordinary city-days, 2000-2023. ${formatPct(indexStats.share_event_days_at_least_0_55)} of flood days land at MEDIUM or above, against ${formatPct(indexStats.share_ordinary_days_at_least_0_55)} of ordinary days.`
+        ? `${indexStats.event_days.toLocaleString()} documented flood days and ${(indexStats.scored_days - indexStats.event_days).toLocaleString()} ordinary city days from 2000 to 2023, labels from the India Flood Inventory v3. ${formatPct(indexStats.share_event_days_at_least_0_55)} of the flood days land at MEDIUM or above, against ${formatPct(indexStats.share_ordinary_days_at_least_0_55)} of ordinary days. It leans the right way, and it still flags a lot of days that stayed dry.`
         : 'Loading the backtest…',
       chips: ['India Flood Inventory v3', 'NASA POWER 2000-2023'],
     },
     {
       num: '03 /',
-      label: 'Trained on documented events',
-      title: forest ? `${forest.roc_auc.toFixed(2)} ROC-AUC on the 2019-2023 holdout` : '—',
+      label: 'What it gets wrong',
+      title: forest ? `${forest.roc_auc.toFixed(2)} ROC-AUC on years it never saw.` : '—',
       body: forest
-        ? `A RandomForest on the same features scores PR-AUC ${forest.pr_auc.toFixed(2)} against a ${forest.base_rate.toFixed(3)} base rate, with ${formatPct(forest.recall_at_10pct_false_alarm)} recall at a 10% false-alarm rate. A rainfall-only threshold scores 0.05 PR-AUC on the same holdout.`
+        ? `A RandomForest on the same features, trained on 2000 to 2018 and tested on 2019 to 2023. Precision at the top of its range is 0.11, so most of its loud days were false alarms. Recall is ${formatPct(forest.recall_at_10pct_false_alarm)} once we allow 10% false alarms. Rainfall alone gets 0.67 ROC-AUC, so the model is better than one rain threshold, and it is not magic.`
         : 'Loading the backtest…',
       chips: ['Time-based split', 'Labels from IFD v3'],
     },
@@ -38,8 +38,8 @@ function MethodNote({ resource }) {
   return (
     <section className="dashboard-section" id="method" aria-labelledby="method-title">
       <div className="ig-section-head">
-        <span className="ig-kicker">How this works</span>
-        <h2 id="method-title" className="ig-headline">We score water stress, then check the score against real floods.</h2>
+        <span className="ig-kicker">The honest bit</span>
+        <h2 id="method-title" className="ig-headline">How the number gets made, and how often it is wrong.</h2>
       </div>
       <div className="ig-grid ig-grid--three">
         {cards.map((card) => (
@@ -56,12 +56,16 @@ function MethodNote({ resource }) {
           </article>
         ))}
       </div>
+      <span className="aside-note aside-note--dark">
+        24 years of rain went in. the model came out saying "probably not" about 98% of the time. rude, and also correct.
+      </span>
       <p className="ig-limits">
-        What it is not: river discharge, reservoir releases, drainage capacity and embankment
-        condition are not in this screen. River discharge (GloFAS) is the next step and needs a free
-        Copernicus account. This is a stress screen on open data, not an official flood forecast.
+        <strong>What this is not.</strong> It does not forecast floods. River discharge is missing,
+        and so are reservoir releases, drainage capacity and embankment condition. GloFAS discharge
+        is the next thing to add and it needs a free Copernicus account. Delhi and Kolkata have too
+        few flood days in the test years to score, so the page prints no number for them.
       </p>
-      <p className="ig-source">{data?.source}</p>
+      <p className="ig-source">Sources: NASA POWER daily rainfall and soil moisture, 2000 to 2023. Labels from the India Flood Inventory v3.</p>
     </section>
   )
 }

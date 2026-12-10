@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, CloudRain, Droplets, MapPin, Wind } from 'lucide-react'
+import { ArrowDown, ArrowUpLeft, CloudRain, Droplets, MapPin, Wind } from 'lucide-react'
 import { CITIES, INDIA_PATH, INDIA_VIEWBOX } from '../data/indiaMap.js'
 
 const STOPS = ['01 · Delhi', '02 · India', '03 · Mumbai', '04 · Dashboard']
@@ -29,7 +29,7 @@ function reading(city) {
   }
 }
 
-function Scene({ city, name, kicker, title, subtitle, variant }) {
+function Scene({ city, name, kicker, title, subtitle, variant, aside }) {
   const data = reading(city)
   return (
     <>
@@ -44,6 +44,12 @@ function Scene({ city, name, kicker, title, subtitle, variant }) {
           <span className="section-kicker">{kicker}</span>
           <h1>{title}</h1>
           <p>{subtitle}</p>
+          {aside && (
+            <span className="journey-aside">
+              <ArrowUpLeft size={16} aria-hidden="true" />
+              {aside}
+            </span>
+          )}
         </div>
         <div className="journey-weather">
           <div className="journey-temp">
@@ -58,7 +64,7 @@ function Scene({ city, name, kicker, title, subtitle, variant }) {
               Flood risk <strong>{data.score} {data.level}</strong>
             </span>
           </div>
-          <span className="journey-note">NASA POWER rainfall + soil moisture · stress index, not a forecast</span>
+          <span className="journey-note">Data: NASA POWER daily rainfall and soil moisture. This is a screen, not a forecast.</span>
         </div>
       </div>
     </>
@@ -223,10 +229,11 @@ export default function CinematicJourney({ risks }) {
           <Scene
             city={delhi}
             name="Delhi, NCT of Delhi"
-            kicker="Today's water intelligence"
-            title={<>Read the water.<br />Anticipate the risk.</>}
-            subtitle="Nine Indian cities, real rainfall and soil moisture, one honest stress screen. Keep scrolling to fly."
+            kicker="What this is"
+            title={<>Nine cities, 24 years of rain,<br />one number that stays quiet in December.</>}
+            subtitle="Flood stress for nine Indian cities, built from NASA POWER rainfall and soil moisture, checked against 1,151 real flood days. Scroll and it flies across India."
             variant="delhi"
+            aside="it is december. the monsoon clocked out in september. nine LOW readings is the right answer, not a bug."
           />
         </article>
 
@@ -268,9 +275,9 @@ export default function CinematicJourney({ risks }) {
           <Scene
             city={mumbai}
             name="Mumbai, Maharashtra"
-            kicker="Landed · west coast"
-            title={<>Now in Mumbai.</>}
-            subtitle="Same index, same open data. Every city on the map is scored the same way."
+            kicker="Same maths, new city"
+            title={<>Mumbai, same maths.</>}
+            subtitle="Every city on the map goes through the same index and the same 24 years of records."
             variant="mumbai"
           />
         </article>
