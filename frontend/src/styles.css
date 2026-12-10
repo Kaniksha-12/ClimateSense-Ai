@@ -1651,3 +1651,7 @@ a:focus-visible,
 .ig-section-head > .ig-kicker,
 .ig-section-head > .aside-note { max-width: 880px; }
 .ig-section-head > .ig-head-row { width: 100%; }
+
+/* coverage card: the copy sets the height, so the kicker can never clip */
+.quote-card { min-height: 0; }
+.quote-copy { height: auto; min-height: clamp(210px, 26vw, 262px); padding: 28px 0 26px; justify-content: flex-end; }
