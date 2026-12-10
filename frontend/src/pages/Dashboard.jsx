@@ -5,6 +5,7 @@ import CityStrip from '../components/CityStrip.jsx'
 import DetailsCard from '../components/DetailsCard.jsx'
 import Header from '../components/Header.jsx'
 import MapPanel from '../components/MapPanel.jsx'
+import MethodNote from '../components/MethodNote.jsx'
 import Navigation from '../components/Navigation.jsx'
 import QuoteCard from '../components/QuoteCard.jsx'
 import RiskChecker from '../components/RiskChecker.jsx'
@@ -20,6 +21,7 @@ import {
   getHistory,
   getModelInfo,
   getRisks,
+  getScreen,
 } from '../services/api.js'
 
 function Dashboard() {
@@ -30,6 +32,7 @@ function Dashboard() {
   const alerts = useApiResource(getAlerts)
   const history = useApiResource(getHistory)
   const model = useApiResource(getModelInfo)
+  const screen = useApiResource(getScreen)
 
   useScrollEffects()
 
@@ -58,6 +61,7 @@ function Dashboard() {
           <span className="scroll-progress" aria-hidden="true" />
           <CinematicJourney risks={risks} />
           <div data-reveal><CityStrip resource={risks} /></div>
+          <div data-reveal><MethodNote resource={screen} /></div>
           <div className="panel-grid" data-reveal>
             <TrendCard resource={history} />
             <div className="panel-stack">
@@ -65,12 +69,12 @@ function Dashboard() {
             </div>
           </div>
           <div data-reveal><QuoteCard cities={cityCount} /></div>
-          <div data-reveal><RiskChecker /></div>
+          <div data-reveal><RiskChecker screen={screen} /></div>
           <div data-reveal><MapPanel resource={gis} /></div>
           <div data-reveal><AlertList resource={alerts} /></div>
           <footer className="page-footer">
             <span>ClimateSense AI <span className="footer-divider">/</span> India Water Intelligence</span>
-            <span>Model trained on synthetic demo labels · live weather inputs</span>
+            <span>NASA POWER rainfall + soil moisture · backtested on the India Flood Inventory v3 · a stress screen, not a forecast</span>
           </footer>
         </main>
       </div>

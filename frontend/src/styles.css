@@ -1355,3 +1355,31 @@ a:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .journey-aurora, .journey-grid { animation: none; }
 }
+
+/* --- real-data flood-stress additions --- */
+.method-note { border: 1px solid #e5e6dc; border-radius: 8px; background: var(--paper); padding: 16px; box-shadow: 0 2px 8px rgba(40, 55, 39, .025); }
+.method-copy { margin: 0 0 14px; color: #4d564b; font-size: 12px; line-height: 1.65; }
+.method-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.method-tile { border: 1px solid #e6e8dd; border-radius: 6px; background: #fbfaf4; padding: 12px; display: grid; gap: 4px; }
+.method-tile span { color: #6c776b; font-size: 10px; font-weight: 600; letter-spacing: .2px; }
+.method-tile strong { font-family: Manrope, sans-serif; font-size: 18px; font-weight: 800; color: var(--green-dark); line-height: 1.1; }
+.method-tile small { color: #8e896f; font-size: 9px; line-height: 1.5; }
+.method-limits { margin: 14px 0 0; border-left: 2px solid #c9d3c0; padding-left: 10px; color: #7b8478; font-size: 10px; line-height: 1.6; }
+.risk-checker-field select { width: 100%; min-height: 36px; border: 1px solid #dfe2d6; border-radius: 5px; background: #fbfaf4; padding: 0 9px; color: var(--ink); font: inherit; font-size: 12px; }
+.risk-checker-field select:focus-visible { outline: 2px solid #73947a; outline-offset: 1px; border-color: #a9bda8; }
+.stress-bars { display: grid; gap: 6px; margin: 6px 0 10px; }
+.stress-bar { display: grid; grid-template-columns: 118px 1fr 62px; align-items: center; gap: 8px; font-size: 10px; color: #4d564b; }
+.stress-bar small { color: #9aa295; }
+.stress-bar-track { display: block; height: 6px; border-radius: 3px; background: #e3e7da; overflow: hidden; }
+.stress-bar-fill { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #7fa88a, #2f6b46); }
+.stress-bar-value { text-align: right; color: #7b8478; font-variant-numeric: tabular-nums; }
+.replay-block { margin-top: 18px; border-top: 1px solid #e6e8dd; padding-top: 14px; }
+.replay-heading h3 { margin: 2px 0 0; font-family: Manrope, sans-serif; font-size: 15px; }
+.replay-select { max-width: 360px; }
+.replay-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.replay-list li { display: grid; grid-template-columns: 1fr 56px 150px; align-items: center; gap: 8px; border: 1px solid #e6e8dd; border-radius: 5px; background: #fbfaf4; padding: 7px 10px; font-size: 11px; }
+.replay-index { font-variant-numeric: tabular-nums; font-weight: 700; }
+.replay-index.level-high { color: #a4302b; }
+.replay-index.level-medium { color: #9a6b12; }
+.replay-index.level-low { color: #5c6b57; }
+.replay-tag { color: #8e896f; font-size: 9px; text-align: right; }

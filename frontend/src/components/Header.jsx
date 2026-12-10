@@ -13,11 +13,11 @@ function Header({ apiStatus, onRetry }) {
         <span className="brand-mark"><Activity size={20} strokeWidth={2.2} aria-hidden="true" /></span>
         <span className="brand-copy">
           <strong>ClimateSense <span>AI</span></strong>
-          <small>Flood-risk model on live weather</small>
+          <small>Flood-stress screen on open rainfall data</small>
         </span>
       </a>
       <div className="header-meta">
-        <span className="demo-badge"><span aria-hidden="true" /> LIVE WEATHER · MODEL v1</span>
+        <span className="demo-badge"><span aria-hidden="true" /> LIVE WEATHER · NASA POWER</span>
         <div className={`connection-status ${apiStatus}`} role="status" aria-live="polite">
           <span className="status-dot" aria-hidden="true" />
           <span>{statusLabel}</span>

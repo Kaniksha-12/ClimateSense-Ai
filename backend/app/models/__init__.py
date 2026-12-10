@@ -17,6 +17,8 @@ from app.models.schemas import (
     RiskCollection,
     RiskLevel,
     RiskType,
+    ScreenScoreRequest,
+    ScreenScoreResponse,
 )
 
 __all__ = [
@@ -38,4 +40,6 @@ __all__ = [
     "RiskCollection",
     "RiskLevel",
     "RiskType",
+    "ScreenScoreRequest",
+    "ScreenScoreResponse",
 ]

@@ -32,3 +32,4 @@ Thumbs.db
 # Logs
 *.log
 .vite/
+data/processed/city_day_flood.csv

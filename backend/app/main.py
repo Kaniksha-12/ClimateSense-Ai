@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.routes import alerts, conditions, gis, history, model, predictions, risks
+from app.routes import alerts, conditions, gis, history, model, predictions, risks, screen
 from app.config import get_cors_origins
 from app.db.database import initialize_database
 
@@ -28,7 +28,7 @@ app = FastAPI(
         "Flood-risk intelligence API: the trained model scores live weather observations, "
         "with an explicitly labeled demo-grade model notice."
     ),
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
 )
 
@@ -46,6 +46,7 @@ app.include_router(predictions.router, prefix="/api")
 app.include_router(risks.router, prefix="/api")
 app.include_router(alerts.router, prefix="/api")
 app.include_router(model.router, prefix="/api")
+app.include_router(screen.router, prefix="/api")
 app.include_router(history.router, prefix="/api")
 
 

@@ -11,7 +11,8 @@ function DetailsCard({ conditions, model, risks }) {
     { icon: Wind, label: 'Wind speed', value: c ? (c.wind_speed === undefined || c.wind_speed === null ? '—' : c.wind_speed.toFixed(1)) + ' m/s' : '—' },
     { icon: CloudRain, label: 'Rainfall today', value: c ? c.rainfall.toFixed(1) + ' mm' : '—' },
     { icon: Gauge, label: 'Pressure', value: c ? (c.pressure === undefined || c.pressure === null ? '—' : c.pressure.toFixed(1)) + ' kPa' : '—' },
-    { icon: Compass, label: 'Model score, top city', value: top ? top.risk_score.toFixed(2) + ' ' + top.risk_level : '—' },
+    { icon: Compass, label: 'Flood-stress index, top city', value: top ? top.risk_score.toFixed(2) + ' ' + top.risk_level : '—' },
+    { icon: Gauge, label: 'Screen score for that city', value: top && top.model_probability !== null && top.model_probability !== undefined ? (top.model_probability * 100).toFixed(1) + '% event-day' : '—' },
   ]
 
   return (
@@ -29,9 +30,9 @@ function DetailsCard({ conditions, model, risks }) {
         ))}
       </ul>
       <div className="detail-model">
-        <strong>{meta ? meta.model_name : 'RandomForest'}</strong>
-        <span>{meta ? meta.feature_columns.length + ' features · LOW < ' + meta.low_risk_threshold + ' · HIGH >= ' + meta.high_risk_threshold : 'loading model details'}</span>
-        <small>{meta ? meta.data_notice : ''}</small>
+        <strong>{top ? 'Rainfall + soil-moisture screen' : 'Flood-stress screen'}</strong>
+        <span>{top && top.data_as_of ? 'NASA POWER record through ' + top.data_as_of : 'loading the screen'}</span>
+        <small>Index: 7-day rain 60%, 30-day rain 25%, 1-day rain 15%, scaled by root-zone soil moisture. LOW &lt; 0.55, MEDIUM 0.55-0.80, HIGH &ge; 0.80.</small>
       </div>
     </section>
   )

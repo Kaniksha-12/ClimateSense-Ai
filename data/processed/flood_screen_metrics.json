@@ -1,0 +1,122 @@
+{
+ "features": [
+  "rain_1_pct",
+  "rain_3_pct",
+  "rain_7_pct",
+  "rain_30_pct",
+  "gwetroot_pct",
+  "gwetprof_pct",
+  "month_sin",
+  "month_cos",
+  "doy_sin",
+  "doy_cos"
+ ],
+ "label_definition": "positive = the day falls within 0-2 days of a documented flood-event start for that city's district in the India Flood Inventory v3",
+ "train_years": "2000-2018",
+ "test_years": "2019-2023",
+ "rows_train": 62460,
+ "rows_test": 16434,
+ "event_days_train": 866,
+ "event_days_test": 285,
+ "threshold_high": 0.2898,
+ "metrics": {
+  "random_forest": {
+   "pr_auc": 0.092,
+   "roc_auc": 0.822,
+   "recall_at_10pct_false_alarm": 0.516,
+   "base_rate": 0.0173,
+   "operating_threshold_95pct_of_training_scores": 0.2898,
+   "precision_at_operating_threshold": 0.108,
+   "recall_at_operating_threshold": 0.393,
+   "flagged_test_days": 1039
+  },
+  "logistic_regression": {
+   "pr_auc": 0.17,
+   "roc_auc": 0.767,
+   "recall_at_10pct_false_alarm": 0.46,
+   "base_rate": 0.0173
+  }
+ },
+ "per_city": [
+  {
+   "city": "Ahmedabad",
+   "event_days": 18,
+   "scored": true,
+   "roc_auc": 0.881,
+   "pr_auc": 0.049,
+   "base_rate": 0.01
+  },
+  {
+   "city": "Bengaluru",
+   "event_days": 30,
+   "scored": true,
+   "roc_auc": 0.699,
+   "pr_auc": 0.065,
+   "base_rate": 0.016
+  },
+  {
+   "city": "Chennai",
+   "event_days": 13,
+   "scored": true,
+   "roc_auc": 0.908,
+   "pr_auc": 0.077,
+   "base_rate": 0.007
+  },
+  {
+   "city": "Delhi",
+   "event_days": 6,
+   "scored": false
+  },
+  {
+   "city": "Guwahati",
+   "event_days": 105,
+   "scored": true,
+   "roc_auc": 0.838,
+   "pr_auc": 0.255,
+   "base_rate": 0.058
+  },
+  {
+   "city": "Hyderabad",
+   "event_days": 37,
+   "scored": true,
+   "roc_auc": 0.776,
+   "pr_auc": 0.065,
+   "base_rate": 0.02
+  },
+  {
+   "city": "Jaipur",
+   "event_days": 12,
+   "scored": true,
+   "roc_auc": 0.78,
+   "pr_auc": 0.212,
+   "base_rate": 0.007
+  },
+  {
+   "city": "Kolkata",
+   "event_days": 3,
+   "scored": false
+  },
+  {
+   "city": "Mumbai",
+   "event_days": 61,
+   "scored": true,
+   "roc_auc": 0.81,
+   "pr_auc": 0.194,
+   "base_rate": 0.033
+  }
+ ],
+ "sources": [
+  "NASA POWER daily point API 2000-2023 (PRECTOTCORR, GWETROOT, GWETPROF, T2M, RH2M, WS2M)",
+  "India Flood Inventory v3, Saharia et al. 2021 (IIT Delhi HydroSense Lab + IMD)"
+ ],
+ "trained_at": "2026-12-10T12:44:40",
+ "index_backtest": {
+  "scored_days": 78894,
+  "event_days": 1151,
+  "mean_index_event_days": 0.641,
+  "mean_index_ordinary_days": 0.225,
+  "share_event_days_at_least_0_55": 0.688,
+  "share_ordinary_days_at_least_0_55": 0.164,
+  "share_event_days_at_least_0_80": 0.345
+ }
+}

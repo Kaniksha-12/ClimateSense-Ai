@@ -38,12 +38,14 @@ class ClimateCondition(StrictModel):
 class Risk(StrictModel):
     location: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     risk_type: RiskType
-    risk_score: float = Field(ge=0, le=1)
+    risk_score: float = Field(ge=0, le=1, description="Flood-stress index, 0-1")
     risk_level: RiskLevel
     temperature: float | None = None
     humidity: float | None = None
     rainfall: float | None = None
     wind_speed: float | None = None
+    model_probability: float | None = Field(default=None, ge=0, le=1)
+    data_as_of: str | None = None
 
 
 class Prediction(Risk):
@@ -141,3 +143,20 @@ class HistoryResponse(StrictModel):
     demo: bool
     source: str
     items: list[HistoryPoint]
+
+
+class ScreenScoreRequest(StrictModel):
+    city: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    rainfall_1d: float = Field(ge=0, le=2000, description="Rainfall today, millimetres")
+    rainfall_7d: float = Field(ge=0, le=6000, description="Rainfall over the last 7 days, millimetres")
+
+
+class ScreenScoreResponse(StrictModel):
+    city: str
+    location: str
+    index: float = Field(ge=0, le=1)
+    level: RiskLevel
+    components: dict[str, float]
+    soil_basis: str
+    weights: dict[str, float]
+    method: str

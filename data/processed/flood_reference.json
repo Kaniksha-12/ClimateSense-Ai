@@ -1,0 +1,105 @@
+{
+ "cities": {
+  "Ahmedabad": {
+   "record_index": 0.996,
+   "record_date": "2010-08-08",
+   "wettest_month": 8,
+   "mean_index_wettest_month": 0.679
+  },
+  "Bengaluru": {
+   "record_index": 0.996,
+   "record_date": "2005-10-25",
+   "wettest_month": 10,
+   "mean_index_wettest_month": 0.501
+  },
+  "Chennai": {
+   "record_index": 0.997,
+   "record_date": "2015-11-16",
+   "wettest_month": 11,
+   "mean_index_wettest_month": 0.583
+  },
+  "Delhi": {
+   "record_index": 0.991,
+   "record_date": "2003-07-11",
+   "wettest_month": 8,
+   "mean_index_wettest_month": 0.658
+  },
+  "Guwahati": {
+   "record_index": 0.995,
+   "record_date": "2022-06-16",
+   "wettest_month": 7,
+   "mean_index_wettest_month": 0.548
+  },
+  "Hyderabad": {
+   "record_index": 0.988,
+   "record_date": "2000-08-24",
+   "wettest_month": 8,
+   "mean_index_wettest_month": 0.566
+  },
+  "Jaipur": {
+   "record_index": 0.997,
+   "record_date": "2012-08-27",
+   "wettest_month": 8,
+   "mean_index_wettest_month": 0.659
+  },
+  "Kolkata": {
+   "record_index": 0.998,
+   "record_date": "2017-07-24",
+   "wettest_month": 8,
+   "mean_index_wettest_month": 0.598
+  },
+  "Mumbai": {
+   "record_index": 0.992,
+   "record_date": "2014-07-31",
+   "wettest_month": 7,
+   "mean_index_wettest_month": 0.709
+  }
+ },
+ "documented_events": [
+  {
+   "city": "Guwahati",
+   "date": "2022-06-16",
+   "index": 0.995
+  },
+  {
+   "city": "Chennai",
+   "date": "2015-12-02",
+   "index": 0.994
+  },
+  {
+   "city": "Mumbai",
+   "date": "2014-07-31",
+   "index": 0.992
+  },
+  {
+   "city": "Delhi",
+   "date": "2003-07-11",
+   "index": 0.991
+  },
+  {
+   "city": "Bengaluru",
+   "date": "2005-10-23",
+   "index": 0.99
+  },
+  {
+   "city": "Hyderabad",
+   "date": "2000-08-24",
+   "index": 0.988
+  },
+  {
+   "city": "Jaipur",
+   "date": "2019-07-27",
+   "index": 0.985
+  },
+  {
+   "city": "Kolkata",
+   "date": "2011-08-08",
+   "index": 0.969
+  },
+  {
+   "city": "Ahmedabad",
+   "date": "2020-08-24",
+   "index": 0.967
+  }
+ ]
+}

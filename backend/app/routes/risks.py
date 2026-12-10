@@ -22,6 +22,8 @@ def risks() -> dict:
                 "humidity": round(item["weather"]["humidity"], 1),
                 "rainfall": round(item["weather"]["rainfall"], 1),
                 "wind_speed": round(item["weather"]["wind_speed"], 1),
+                "model_probability": item.get("model_probability"),
+                "data_as_of": item.get("data_as_of"),
             }
             for item in scored["items"]
         ],
