@@ -1,12 +1,10 @@
-import { MapPin } from 'lucide-react'
 import AlertList from '../components/AlertList.jsx'
 import AmbientBackground from '../components/AmbientBackground.jsx'
 import CityStrip from '../components/CityStrip.jsx'
 import DetailsCard from '../components/DetailsCard.jsx'
-import Header from '../components/Header.jsx'
 import MapPanel from '../components/MapPanel.jsx'
 import MethodNote from '../components/MethodNote.jsx'
-import Navigation from '../components/Navigation.jsx'
+import PillNav from '../components/PillNav.jsx'
 import QuoteCard from '../components/QuoteCard.jsx'
 import RiskChecker from '../components/RiskChecker.jsx'
 import CinematicJourney from '../components/CinematicJourney.jsx'
@@ -37,47 +35,50 @@ function Dashboard() {
   useScrollEffects()
 
   const apiStatus = health.status === 'loading'
-    ? 'connecting'
+    ? 'loading'
     : health.data?.status === 'ok' ? 'connected' : 'unavailable'
 
   const cityCount = risks.data?.items?.length ?? 9
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" id="top">
       <AmbientBackground />
       <a className="skip-link" href="#main-content">Skip to dashboard</a>
-      <Header apiStatus={apiStatus} onRetry={health.retry} />
-      <div className="dashboard-layout">
-        <aside className="sidebar">
-          <span className="sidebar-label">INTELLIGENCE HUB</span>
-          <Navigation />
-          <div className="sidebar-note">
-            <span className="sidebar-note-mark"><MapPin size={15} aria-hidden="true" /></span>
-            <span><strong>{conditions.data?.location ?? 'Delhi, NCT of Delhi'}</strong><small>Live observation</small></span>
-          </div>
-        </aside>
+      <PillNav apiStatus={apiStatus} />
 
-        <main className="main-content" id="main-content">
-          <span className="scroll-progress" aria-hidden="true" />
-          <CinematicJourney risks={risks} />
-          <div data-reveal><CityStrip resource={risks} /></div>
-          <div data-reveal><MethodNote resource={screen} /></div>
-          <div className="panel-grid" data-reveal>
-            <TrendCard resource={history} />
-            <div className="panel-stack">
+      <main className="main-content" id="main-content">
+        <span className="scroll-progress" aria-hidden="true" />
+        <CinematicJourney risks={risks} />
+
+        <section className="band band-light">
+          <CityStrip resource={risks} />
+        </section>
+
+        <section className="band band-dark">
+          <MethodNote resource={screen} />
+        </section>
+
+        <section className="band band-dark band-dark--inset">
+          <div className="ig-inset-grid">
+            <div className="ig-inset"><RiskChecker screen={screen} /></div>
+            <div className="ig-inset ig-inset--stack">
+              <TrendCard resource={history} />
               <DetailsCard conditions={conditions} model={model} risks={risks} />
             </div>
           </div>
-          <div data-reveal><QuoteCard cities={cityCount} /></div>
-          <div data-reveal><RiskChecker screen={screen} /></div>
-          <div data-reveal><MapPanel resource={gis} /></div>
-          <div data-reveal><AlertList resource={alerts} /></div>
-          <footer className="page-footer">
-            <span>ClimateSense AI <span className="footer-divider">/</span> India Water Intelligence</span>
-            <span>NASA POWER rainfall + soil moisture · backtested on the India Flood Inventory v3 · a stress screen, not a forecast</span>
-          </footer>
-        </main>
-      </div>
+        </section>
+
+        <section className="band band-light">
+          <MapPanel resource={gis} />
+          <AlertList resource={alerts} />
+          <QuoteCard cities={cityCount} />
+        </section>
+
+        <footer className="page-footer">
+          <span>ClimateSense AI <span className="footer-divider">/</span> India Water Intelligence</span>
+          <span>NASA POWER rainfall + soil moisture · backtested on the India Flood Inventory v3 · a stress screen, not a forecast</span>
+        </footer>
+      </main>
     </div>
   )
 }

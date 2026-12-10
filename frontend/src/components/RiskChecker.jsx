@@ -65,13 +65,11 @@ function RiskChecker({ screen }) {
   }
 
   return (
-    <section className="dashboard-section" id="risk-checker" aria-labelledby="risk-checker-title">
-      <div className="section-heading">
-        <div>
-          <span className="section-kicker">RUN THE INDEX</span>
-          <h2 id="risk-checker-title">Score rainfall against a city&apos;s own record</h2>
-        </div>
-        <span className="integration-tag"><Sparkles size={13} aria-hidden="true" /> NASA POWER CLIMATOLOGY</span>
+    <section className="dashboard-section ig-panel" id="risk-checker" aria-labelledby="risk-checker-title">
+      <div className="ig-section-head ig-section-head--tight">
+        <span className="ig-kicker">Run the index</span>
+        <h2 id="risk-checker-title" className="ig-headline ig-headline--sm">Score rainfall against a city&apos;s own record.</h2>
+        <p className="ig-lede">Pick a city, put in today&apos;s rain and the last seven days. Soil moisture comes from that city&apos;s live NASA POWER record.</p>
       </div>
       <form className="risk-checker" onSubmit={submit}>
         <div className="risk-checker-fields">
@@ -124,7 +122,7 @@ function RiskChecker({ screen }) {
       <div className="replay-block">
         <div className="section-heading replay-heading">
           <div>
-            <span className="section-kicker">DOCUMENTED EVENTS</span>
+            <span className="ig-kicker">Documented events</span>
             <h3>Replay a real flood day</h3>
           </div>
           <span className="integration-tag"><History size={13} aria-hidden="true" /> INDIA FLOOD INVENTORY</span>

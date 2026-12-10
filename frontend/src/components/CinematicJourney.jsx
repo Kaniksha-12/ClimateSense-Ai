@@ -58,7 +58,7 @@ function Scene({ city, name, kicker, title, subtitle, variant }) {
               Flood risk <strong>{data.score} {data.level}</strong>
             </span>
           </div>
-          <span className="journey-note">Demo model trained on synthetic labels · live weather inputs</span>
+          <span className="journey-note">NASA POWER rainfall + soil moisture · stress index, not a forecast</span>
         </div>
       </div>
     </>
@@ -225,7 +225,7 @@ export default function CinematicJourney({ risks }) {
             name="Delhi, NCT of Delhi"
             kicker="Today's water intelligence"
             title={<>Read the water.<br />Anticipate the risk.</>}
-            subtitle="Nine Indian cities, one trained flood-risk model, live weather. Keep scrolling to fly."
+            subtitle="Nine Indian cities, real rainfall and soil moisture, one honest stress screen. Keep scrolling to fly."
             variant="delhi"
           />
         </article>
@@ -270,7 +270,7 @@ export default function CinematicJourney({ risks }) {
             name="Mumbai, Maharashtra"
             kicker="Landed · west coast"
             title={<>Now in Mumbai.</>}
-            subtitle="Same model, same live feed. Every city on the map is scored the same way."
+            subtitle="Same index, same open data. Every city on the map is scored the same way."
             variant="mumbai"
           />
         </article>

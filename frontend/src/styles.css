@@ -1383,3 +1383,141 @@ a:focus-visible,
 .replay-index.level-medium { color: #9a6b12; }
 .replay-index.level-low { color: #5c6b57; }
 .replay-tag { color: #8e896f; font-size: 9px; text-align: right; }
+
+/* ==========================================================================
+   IGNITE layout layer: floating pill nav, alternating bands, numbered cards.
+   The scroll journey above keeps its own styles and timings untouched.
+   ========================================================================== */
+.dashboard-layout { display: block; }
+.main-content { padding: 0 !important; }
+.main-content > * + * { margin-top: 0 !important; }
+.dashboard-section { scroll-margin-top: 96px; }
+
+.pill-nav-wrap { position: fixed; top: 16px; left: 0; z-index: 90; display: flex; width: 100%; justify-content: center; padding: 0 12px; pointer-events: none; }
+.pill-nav { position: relative; display: flex; width: min(1080px, 100%); align-items: center; gap: 6px; border: 1px solid rgba(18, 22, 14, .07); border-radius: 999px; background: rgba(255, 255, 255, .93); padding: 7px 8px 7px 12px; box-shadow: 0 12px 34px rgba(10, 16, 10, .12); backdrop-filter: blur(14px); pointer-events: auto; }
+.pill-brand { display: inline-flex; align-items: center; gap: 9px; padding-right: 10px; text-decoration: none; }
+.pill-brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: #14301f; color: #eaf3e6; }
+.pill-brand-text { color: #16201a; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: -.01em; }
+.pill-brand-text em { margin-left: 3px; color: #4f7a5c; font-style: normal; }
+.pill-links { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 2px; }
+.pill-links a { border-radius: 999px; padding: 9px 12px; color: #2d362d; font-size: 12px; font-weight: 500; text-decoration: none; transition: background-color .16s ease; }
+.pill-links a:hover { background: rgba(20, 40, 25, .06); }
+.pill-cta { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; background: #12160f; padding: 10px 14px; color: #f4f2e9; font-size: 11px; font-weight: 600; letter-spacing: .02em; text-decoration: none; }
+.pill-dot { width: 6px; height: 6px; border-radius: 50%; background: #7fa88a; }
+.pill-dot.connected { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .18); }
+.pill-dot.unavailable { background: #e0793f; }
+.pill-burger { display: none; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(18, 22, 14, .1); border-radius: 999px; background: #fff; color: #16201a; }
+
+.band { padding: clamp(56px, 7vw, 108px) clamp(20px, 5vw, 64px); }
+.band > .dashboard-section, .band > .page-footer, .band > .ig-inset-grid { width: 100%; max-width: 1180px; margin-left: auto; margin-right: auto; }
+.band-light { background: #f1efe7; color: #14180f; }
+.band-dark { background: #07090a; color: #ecebe2; }
+.band-dark--inset { padding-top: 0; }
+.band .dashboard-section + .dashboard-section { margin-top: clamp(40px, 5vw, 72px); }
+
+.ig-section-head { display: grid; max-width: 880px; gap: 14px; margin-bottom: clamp(28px, 4vw, 56px); }
+.ig-section-head--tight { margin-bottom: 20px; gap: 8px; }
+.ig-kicker { display: block; color: #6f7d6d; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.band-dark .ig-kicker { color: #8b9a88; }
+.ig-headline { margin: 0; color: #10160f; font-family: Manrope, sans-serif; font-size: clamp(30px, 4.3vw, 54px); font-weight: 600; letter-spacing: -.022em; line-height: 1.06; }
+.band-dark .ig-headline { color: #f3f1e7; }
+.ig-headline--sm { font-size: clamp(23px, 2.8vw, 34px); }
+.ig-lede { max-width: 640px; margin: 0; color: #59634f; font-size: 13px; line-height: 1.7; }
+.band-dark .ig-lede { color: #a3ada0; }
+
+.ig-grid { display: grid; gap: clamp(18px, 2.4vw, 34px); }
+.ig-grid--cities, .ig-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ig-card { position: relative; display: grid; gap: 9px; border-top: 1px solid rgba(20, 24, 15, .16); padding: 16px 0 22px; }
+.ig-card-top { display: flex; align-items: center; justify-content: space-between; }
+.ig-num { color: #6f7d6d; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .12em; }
+.ig-badge { border: 1px solid currentColor; border-radius: 999px; padding: 3px 8px; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.ig-badge.low { color: #5c6b57; }
+.ig-badge.medium { color: #9a6b12; }
+.ig-badge.high { color: #a4302b; }
+.ig-card-title { margin: 0; color: #10160f; font-family: Manrope, sans-serif; font-size: clamp(18px, 1.7vw, 24px); font-weight: 600; letter-spacing: -.012em; line-height: 1.2; }
+.ig-card-sub { color: #7c857a; font-size: 11px; }
+.ig-score { color: #10160f; font-family: Manrope, sans-serif; font-size: clamp(34px, 3.4vw, 46px); font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.ig-score small { margin-left: 4px; color: #7c857a; font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.ig-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ig-chips span { border: 1px solid rgba(20, 24, 15, .14); border-radius: 999px; padding: 4px 9px; color: #4d564b; font-size: 10px; }
+.ig-corner { position: absolute; right: 0; bottom: 18px; color: #9aa295; }
+
+.ig-dark-card { border-top-color: rgba(255, 255, 255, .18); }
+.ig-dark-card .ig-num { color: #8b9a88; }
+.ig-dark-card .ig-card-title { color: #f4f2e9; font-size: clamp(19px, 1.8vw, 26px); }
+.ig-dark-card .ig-card-body { margin: 0; color: #a3ada0; font-size: 13px; line-height: 1.7; }
+.ig-label { color: #7f8d7c; font-size: 10px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+.ig-chips--tags span { border-color: rgba(255, 255, 255, .16); color: #c5ccc0; }
+.ig-limits { max-width: 780px; margin: clamp(30px, 4vw, 52px) 0 0; border-left: 1px solid rgba(255, 255, 255, .22); padding-left: 16px; color: #99a196; font-size: 12px; line-height: 1.75; }
+.ig-source { margin: 18px 0 0; color: #7c857a; font-size: 10px; line-height: 1.6; }
+.band-dark .ig-source { color: #6d786b; }
+
+.ig-inset-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: clamp(18px, 2.4vw, 32px); }
+.ig-inset { border-radius: 20px; background: #f6f4ec; padding: clamp(18px, 2.4vw, 32px); color: #14180f; }
+.ig-inset--stack { display: grid; align-content: start; gap: 16px; }
+.ig-inset .dashboard-section { padding: 0; }
+.ig-inset .ig-headline { font-size: clamp(21px, 2.2vw, 28px); }
+.ig-inset .ig-lede { font-size: 12px; }
+.ig-panel { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.ig-chip-note { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(20, 24, 15, .14); border-radius: 999px; padding: 5px 10px; color: #4d564b; font-size: 10px; }
+
+.page-footer { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid rgba(20, 24, 15, .12); padding: 22px 0 34px; color: #7c857a; font-size: 10px; }
+.band > .page-footer { max-width: 1180px; }
+
+@media (max-width: 1000px) {
+  .ig-grid--cities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ig-inset-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .pill-nav { width: 100%; gap: 4px; padding: 7px 8px; }
+  .pill-links { display: none; }
+  .pill-nav.is-open .pill-links { position: absolute; top: calc(100% + 8px); left: 0; right: 0; display: grid; gap: 2px; border: 1px solid rgba(18, 22, 14, .08); border-radius: 18px; background: #fff; padding: 8px; box-shadow: 0 22px 44px rgba(10, 16, 10, .18); }
+  .pill-nav.is-open .pill-links a { padding: 11px 12px; font-size: 13px; }
+  .pill-cta { display: none; }
+  .pill-burger { display: grid; margin-left: auto; }
+  .ig-grid--cities, .ig-grid--three { grid-template-columns: minmax(0, 1fr); }
+  .band { padding: 46px 20px; }
+  .page-footer { flex-direction: column; gap: 6px; }
+}
+
+/* bands must sit above the ambient canvas and keep their own flat colour */
+.band { position: relative; z-index: 2; isolation: isolate; }
+.band-light { background: #f1efe7; }
+.band-dark { background: #07090a; }
+.pill-links a { padding: 9px 10px; }
+.journey-top { padding-top: 46px; }
+@media (max-width: 1180px) { .pill-links a { padding: 9px 8px; font-size: 11.5px; } }
+
+/* inset panels: dark surfaces inside the dark band, matching the existing cards */
+.ig-inset { border: 1px solid rgba(255, 255, 255, .1); background: #0c1110; color: #ecebe2; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.ig-inset .ig-headline { color: #f4f2e9; }
+.ig-inset .ig-kicker { color: #8b9a88; }
+.ig-inset .ig-lede { color: #a3ada0; }
+.ig-inset .risk-checker { border-color: rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .03); }
+.ig-inset .risk-checker-field > span { color: #b9c2b4; }
+.ig-inset .risk-checker-field small { color: #8b9a88; }
+.ig-inset .risk-checker-field input,
+.ig-inset .risk-checker-field select { border-color: rgba(255, 255, 255, .14); background: #0a0f0e; color: #f1f3ea; }
+.ig-inset .risk-checker-result { border-color: rgba(120, 200, 160, .22); background: rgba(120, 200, 160, .07); }
+.ig-inset .risk-checker-score strong { color: #cfe9d4; }
+.ig-inset .risk-checker-copy h3 { color: #f2f5ec; }
+.ig-inset .risk-checker-copy p { color: #9aa79a; }
+.ig-inset .stress-bar { color: #b9c2b4; }
+.ig-inset .stress-bar small { color: #8b9a88; }
+.ig-inset .stress-bar-track { background: rgba(255, 255, 255, .12); }
+.ig-inset .stress-bar-value { color: #93a091; }
+.ig-inset .replay-block { border-top-color: rgba(255, 255, 255, .1); }
+.ig-inset .replay-heading h3 { color: #f2f5ec; }
+.ig-inset .replay-list li { border-color: rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .04); color: #e6e8dd; }
+.ig-inset .replay-tag { color: #8b9a88; }
+.ig-inset .replay-index.level-high { color: #ff8b7d; }
+.ig-inset .replay-index.level-medium { color: #f0c063; }
+.ig-inset .replay-index.level-low { color: #9fb39a; }
+.ig-inset .ig-chip-note { border-color: rgba(255, 255, 255, .16); color: #b9c2b4; }
+.ig-inset .demo-note { color: #8b9a88; }
+
+/* numbered cards: align titles and tags across a row */
+.ig-grid--three .ig-card { grid-template-rows: auto auto auto auto 1fr auto; }
+.ig-dark-card .ig-card-title { min-height: 2.35em; }
+.ig-dark-card .ig-chips--tags { align-self: end; margin-top: 6px; }
+.ig-grid--cities .ig-card { grid-template-rows: auto auto auto auto 1fr auto; }
