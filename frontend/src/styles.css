@@ -1681,7 +1681,7 @@ a:focus-visible,
 .map-ranked .level-medium { color: #f0bc69; }
 .map-ranked .level-high { color: #ff6b5e; }
 
-.ig-toggle { display: inline-flex; margin-top: 16px; padding: 3px; border: 1px solid rgba(133, 190, 211, .22); border-radius: 999px; background: rgba(255, 255, 255, .05); }
+.ig-toggle { display: inline-flex; justify-self: start; align-self: start; width: auto; margin-top: 16px; padding: 3px; border: 1px solid rgba(133, 190, 211, .22); border-radius: 999px; background: rgba(255, 255, 255, .05); }
 .ig-toggle button { padding: 7px 16px; border: 0; border-radius: 999px; background: transparent; color: #9ab5c4; font-family: inherit; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
 .ig-toggle button.is-on { background: #35d6e8; color: #06212f; }
 .ig-toggle button:focus-visible { outline: 2px solid #35d6e8; outline-offset: 2px; }
@@ -1695,6 +1695,6 @@ a:focus-visible,
 @media (max-width: 720px) {
   .map-svg { max-height: 250px; }
   .map-legend { left: 8px; bottom: 8px; padding: 6px 8px; }
-  .ig-toggle { width: 100%; justify-content: center; }
+  .ig-toggle { width: 100%; justify-self: stretch; align-self: stretch; justify-content: center; }
   .map-ranked li span { min-width: 64px; }
 }
