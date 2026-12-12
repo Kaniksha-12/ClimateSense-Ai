@@ -1,72 +1,118 @@
 # ClimateSense AI
 
-ClimateSense AI is a flood-risk intelligence dashboard for India. It scores live weather
-observations with a trained machine-learning model, shows the result as a city risk map and
-table, raises alerts when a city scores HIGH, and lets you score any set of conditions by hand.
+A flood-stress dashboard for nine Indian cities. It scores each city against its own 24 years of
+rainfall and soil moisture, shows the number as a map and a city grid, replays days that actually
+flooded, and prints the backtest next to every claim it makes.
 
-**Live demo:** _added after deployment_
+**Not deployed yet.** There is no public URL. `render.yaml` is ready for a free Render web service
+and nothing has been pushed to it.
 
 ![ClimateSense AI dashboard](docs/dashboard.jpg)
 
-## What actually runs
+## What the number is
 
-- **Live weather.** Current temperature, humidity, today's rainfall, surface pressure and wind
-  speed for nine Indian cities, fetched from the [Open-Meteo](https://open-meteo.com/) forecast
-  API (no API key required), cached for 10 minutes.
-- **A trained model.** `models/demo_flood_model.joblib` holds a scikit-learn pipeline
-  (imputation + scaling + `RandomForestClassifier`) that predicts flood risk from rainfall,
-  temperature, humidity, pressure and wind speed. It is loaded by the API and used for every
-  score the dashboard shows. Thresholds: `< 0.35` LOW, `0.35–0.70` MEDIUM, `>= 0.70` HIGH.
-- **Model provenance, stated honestly.** The model was trained on 240 **synthetic** demo rows
-  (`data/demo/synthetic_flood_demo.csv`) and reaches about 0.65 accuracy / 0.57 F1 on held-out
-  data (`reports/evaluation.json`, `reports/model_comparison.csv`). It is a real model on real
-  weather inputs, with demo-grade skill on synthetic labels. The API returns that notice with
-  every score.
-- **Geospatial layer.** `gis/output/predictions.geojson` (the GIS pipeline's artifact) supplies
-  the city geometry; each point is re-scored by the model so the map and the tables always agree.
-- **History.** The 366 days of NASA POWER weather for Delhi in
-  `data/processed/delhi_climate_daily_processed.csv` are scored by the model, and the last 90 days
-  are charted as a risk trend.
-- **Alerts.** A city that scores HIGH on the latest observation gets an active alert; alerts are
-  deterministic rules on model output, not a notification service.
+Two separate numbers per city, and they are not interchangeable.
 
-## Architecture
+**1. The flood-stress index** is the headline figure. It is a fixed-weight blend, no fitting:
 
-| Path | Role |
-| --- | --- |
-| `frontend/` | React + Vite dashboard (conditions, risk checker, risk register, predictions, trend, map, alerts) |
-| `backend/app/routes/` | FastAPI routes: `conditions`, `risks`, `predictions`, `alerts`, `gis`, `model`, `history` |
-| `backend/app/services/` | Weather fetch + cache, model adapter, risk scoring, GIS adapter, history, alert rules |
-| `src/` | Data pipeline and model training/scoring library (`src/train.py`, `src/predict.py`) |
-| `models/` | Trained model artifacts |
-| `gis/` | GIS pipeline and its GeoJSON outputs |
-| `data/` | NASA POWER raw + processed Delhi weather, synthetic demo data, metadata |
-| `reports/` | Evaluation metrics, data-quality and limitation reports |
+- **Rain signal** = 0.60 × 7-day rain + 0.25 × 30-day rain + 0.15 × 1-day rain, where each term is
+  *excess*: 0 at the city's own 2000-2023 median, 1 at its wettest day on record, and the 0-0.5
+  half of the percentile range is clipped to 0 so a dry day cannot earn stress.
+- **Soil modulation** = 0.55 + 0.45 × root-zone soil-moisture percentile, because the same rain on
+  saturated ground is the version that floods.
+- **Index** = rain signal × soil modulation. Bands: LOW under 0.55, MEDIUM 0.55 to 0.80, HIGH at
+  0.80 and above.
 
-Team split from the original build: ML model (Member 2), GIS processing and GeoJSON
-(Member 3), API, dashboard, persistence and delivery (Member 4).
+Every input is ranked against that city's own record, so Mumbai is never compared with Jaipur.
 
-## API
+**2. `model_probability`** is a separate RandomForest that predicts the chance a day is a documented
+flood day. It does not feed the index; it sits next to it. Ten features (the six percentiles plus
+month and day-of-year sine and cosine), trained on 2000-2018 and tested on 2019-2023.
 
-| Method | Path | Behavior |
+## What the backtest actually says
+
+Index, over all 78,894 city-days in 2000-2023 with 1,151 documented flood days:
+
+| | flood days | ordinary days |
 | --- | --- | --- |
-| `GET` | `/api/health` | Process health |
-| `GET` | `/api/conditions` | Live weather for the configured city, with its source |
-| `GET` | `/api/predictions` | Model-scored cities: location, coordinates, risk type, score, level |
-| `GET` | `/api/risks` | Same scores without coordinates |
-| `GET` | `/api/gis` | GeoJSON FeatureCollection of model-scored city points |
-| `GET` | `/api/alerts` | Active HIGH-risk alerts, synced from the current scores |
-| `GET` | `/api/history?days=90` | Scored daily series for Delhi (7–366 days) |
-| `GET` | `/api/model` | Model name, features, thresholds, data notice |
-| `POST` | `/api/model/score` | Score one observation: `{rainfall, temperature, humidity, pressure, wind_speed}` |
-| `POST` | `/api/predictions` | Persist validated prediction records; HIGH records create alerts |
+| mean index | 0.641 | 0.225 |
+| share at MEDIUM or above (0.55) | 68.8% | 16.4% |
+| share at HIGH (0.80) | 34.5% | — |
+
+RandomForest, on the years it never saw (2019-2023, 16,434 city-days, 285 flood days, 1.73% base
+rate):
+
+| | ROC-AUC | PR-AUC |
+| --- | --- | --- |
+| RandomForest | 0.822 | 0.092 |
+| logistic regression, same features | 0.767 | 0.170 |
+| 7-day rain percentile alone | 0.756 | 0.101 |
+| 3-day rain percentile alone | 0.751 | 0.101 |
+| root-zone soil-moisture percentile alone | 0.690 | 0.045 |
+
+At its operating threshold (0.2898, the 95th percentile of training scores) the forest flags 1,039
+of 16,434 test days with precision 0.108 and recall 0.393. Most of its loud days were false
+alarms, and one rain percentile on its own is close behind it: this is a modest gain over a
+threshold, not a forecast. Per-city ROC-AUC ranges from 0.699 (Bengaluru) to 0.908 (Chennai);
+Delhi and Kolkata have too few labelled test days to score at all, so the page prints no number
+for them.
+
+Run `python data/scripts/build_baselines.py` to regenerate the single-feature numbers.
+
+## What it is not
+
+- **Not a forecast.** Every number describes a day that already happened, or today's observation.
+- **No river data.** GloFAS discharge would need a free Copernicus CDS account; reservoir releases,
+  drainage capacity and embankment condition are not modelled at all.
+- **A screen, not a hydraulic model.** It says where the rain and the ground are stacked badly.
+- **The chance figure is small on purpose.** A 1.7% base rate means a good day still reads low.
+
+## Endpoints
+
+| Method | Path | What it returns |
+| --- | --- | --- |
+| `GET` | `/api/health` | `{"status":"ok"}`. `/health` is the same thing, for host health checks. |
+| `GET` | `/api/conditions` | Current conditions for Delhi from Open-Meteo, with its source string |
+| `GET` | `/api/risks` | All nine cities: index, level, live weather, `model_probability`, data date |
+| `GET` | `/api/predictions` | The same nine scores in the older prediction shape (adds coordinates) |
+| `POST` | `/api/predictions` | Validate and persist prediction records to SQLite; HIGH creates an alert |
+| `GET` | `/api/gis` | GeoJSON FeatureCollection of the nine cities, each at its own coordinate, coloured by level |
+| `GET` | `/api/alerts` | Active alerts, raised when a city scores HIGH on the latest observation |
+| `GET` | `/api/screen` | The full screen: method, weights, bands, backtest, per-city record and today's items |
+| `POST` | `/api/screen/score` | Score your own rain for one city: `{city, rainfall_1d, rainfall_7d}` |
+| `GET` | `/api/screen/replay?date=` | Every city's index on a real date from the bundled record, event days marked |
+| `GET` | `/api/history?city=&days=&end=` | The real 2000-2023 index series for any city and end date, default the 90 days to its wettest day, documented flood days marked |
+| `GET` | `/api/season?month=` | Month climatology: median index over every day of that month, 2000-2023. Labelled as a climatology, not a forecast |
+| `GET` | `/api/model` | The RandomForest behind `model_probability`: features, threshold, backtest, per-city scores, single-feature baselines, limits |
 
 Validation errors return `422` with `detail` and field-level `errors`. CORS origins are explicit
 (`CORS_ORIGINS`, comma-separated) and wildcards are rejected.
 
+## Data sources
+
+- **NASA POWER** daily point API, 2000-2023, for nine cities: rainfall (`PRECTOTCORR`), root-zone
+  and profile soil moisture (`GWETROOT`, `GWETPROF`), temperature (`T2M`), humidity (`RH2M`), wind
+  (`WS2M`). <https://power.larc.nasa.gov/>
+- **Open-Meteo** forecast API for current conditions, no key required. <https://open-meteo.com/>
+- **India Flood Inventory v3**, Saharia et al., IIT Delhi HydroSense Lab, Zenodo:
+  <https://doi.org/10.5281/zenodo.11275211> (v3, May 2024; all versions
+  <https://doi.org/10.5281/zenodo.4742142>). A day is labelled positive when it falls within 0-2
+  days of a documented flood-event start for that city's district.
+
+## Repository layout
+
+| Path | Role |
+| --- | --- |
+| `backend/` | FastAPI app: routes, services, SQLite persistence, tests |
+| `frontend/` | React + Vite dashboard, with the built `dist/` committed so one process serves everything |
+| `data/` | Raw NASA POWER city files, the flood inventory, processed index series, metrics and baselines, build scripts |
+| `models/` | `flood_screen_real.joblib`, the RandomForest bundle |
+| `legacy/` | The original Delhi 2024 pipeline, kept for the record and imported by nothing |
+| `docs/` | Screenshots |
+
 ## Run locally
 
-Requirements: Python 3.10+ and Node.js 20+.
+Python 3.10+ and Node.js 20+.
 
 ```bash
 # backend
@@ -75,48 +121,40 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 
-# frontend (second terminal)
+# frontend, second terminal
 cd frontend
 npm ci
 npm run dev
 ```
 
 Open the Vite URL (default `http://localhost:5173`); `/api` is proxied to FastAPI on port 8000.
-Set `CLIMATESENSE_OFFLINE=1` to skip the live weather call and use the bundled NASA POWER
-observation instead.
+Set `CLIMATESENSE_OFFLINE=1` to skip the live calls and use the bundled NASA POWER record.
 
 ## Tests and build
 
 ```bash
-cd backend && python -m pytest -q          # API, model, GIS, alert and validation tests
-cd frontend && npm test && npm run build   # request-layer tests + production build
+pytest                    # from the repository root: the backend suite
+cd frontend && npm test   # request-layer tests
+cd frontend && npm run build
 ```
 
-`npm run build` writes `frontend/dist/`, which the FastAPI app serves at `/` when present, so one
-process can serve the whole app.
+`npm run build` writes `frontend/dist/`, which the API serves at `/` when present, so one process
+serves the whole app.
 
 ## Deploy
 
-`render.yaml` describes a single free Render web service: it installs `backend/requirements.txt`,
-then runs `uvicorn` from `backend/`, serving the committed `frontend/dist/` build and the API on
-one origin. No secrets or environment variables are required; `DATABASE_URL` defaults to a local
-SQLite file, which is fine because every score is recomputed from live weather.
-
-## Limitations
-
-- The model's labels are synthetic, so treat scores as a working demonstration, not a forecast.
-- The model predicts flood risk only; other risk types from the original design are not modelled.
-- Live weather is current conditions, not a forecast; there is no satellite ingestion.
-- SQLite persistence is per-instance and resets when the host restarts.
-- Free hosting sleeps after inactivity, so the first request can take ~30 seconds.
+`render.yaml` describes one free Render web service: it installs `backend/requirements.txt`, runs
+`uvicorn` from `backend/`, serves the committed `frontend/dist/`, and health-checks `/api/health`.
+No secrets or environment variables are required. Free hosting sleeps after inactivity, so the
+first request can take ~30 seconds, and SQLite persistence resets when the instance restarts.
 
 ## Scroll journey and photo credits
 
-The dashboard opens with a scroll-driven cinematic sequence: Delhi scene, camera pull-back to a
-tilted map of India, a fly-to over Mumbai, a fog wipe, the Mumbai scene, then back out to the map
-before the flat dashboard. Scroll up and it plays in reverse. The India outline in
-`frontend/src/data/indiaMap.js` is a simplified public state-boundary dataset; the city dots are the
-same nine cities the model scores.
+The dashboard opens with a scroll-driven sequence: Delhi scene, camera pull-back to a tilted map of
+India, a fly-to over Mumbai, a fog wipe, the Mumbai scene, then back out to the map. Scroll up and
+it plays in reverse. The India outline in `frontend/src/data/indiaMap.js` is a simplified public
+state-boundary dataset, and the map in the GIS section projects each city's own GeoJSON coordinate
+onto it.
 
 Photographs are real, not generated:
 

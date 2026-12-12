@@ -5,9 +5,11 @@ Thanks for helping build ClimateSense AI. This project is developed by a four-me
 ## Ownership
 
 - **Member 1** - dataset outputs (`data/`)
-- **Member 2** - ML model (`models/`)
-- **Member 3** - GIS processing and GeoJSON production (`gis/`)
+- **Member 2** - ML model and its backtest (`models/`, `data/processed/flood_screen_metrics.json`)
+- **Member 3** - the map layer (`backend/app/services/gis_service.py`, `frontend/src/components/MapPanel.jsx`)
 - **Member 4** - API, dashboard integration, local persistence, and delivery configuration (`backend/`, `frontend/`)
+
+The original pipeline now lives in `legacy/` and nothing imports it.
 
 ## Setup
 
@@ -18,13 +20,10 @@ See [README.md](README.md) for requirements and local run instructions. No `.env
 Run these before opening a pull request:
 
 ```bash
-cd backend
-pip install -r requirements-dev.txt
-python -m pytest -q
+cd backend && pip install -r requirements-dev.txt
+cd .. && pytest          # backend suite, via pytest.ini
 
-cd ../frontend
-npm ci
-npm run build
+cd frontend && npm ci && npm test && npm run build
 ```
 
 ## Guidelines
