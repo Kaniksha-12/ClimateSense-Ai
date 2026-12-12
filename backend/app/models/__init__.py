@@ -7,8 +7,6 @@ from app.models.schemas import (
     GISUnavailable,
     HistoryPoint,
     HistoryResponse,
-    ModelScoreRequest,
-    ModelScoreResponse,
     Prediction,
     PredictionAccepted,
     PredictionCollection,
@@ -19,6 +17,7 @@ from app.models.schemas import (
     RiskType,
     ScreenScoreRequest,
     ScreenScoreResponse,
+    SeasonResponse,
 )
 
 __all__ = [
@@ -30,8 +29,6 @@ __all__ = [
     "GISUnavailable",
     "HistoryPoint",
     "HistoryResponse",
-    "ModelScoreRequest",
-    "ModelScoreResponse",
     "Prediction",
     "PredictionAccepted",
     "PredictionCollection",
@@ -42,4 +39,5 @@ __all__ = [
     "RiskType",
     "ScreenScoreRequest",
     "ScreenScoreResponse",
+    "SeasonResponse",
 ]

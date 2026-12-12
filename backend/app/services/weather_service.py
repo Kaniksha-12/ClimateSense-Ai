@@ -1,17 +1,17 @@
-"""Live weather observations with a cached fallback to the bundled NASA POWER history."""
+"""Live weather observations, with a fallback to the bundled NASA POWER record."""
 
 from __future__ import annotations
 
+import csv
 import os
 import time
 from pathlib import Path
 from typing import Any
 
 import httpx
-import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-PROCESSED_DATASET = REPO_ROOT / "data" / "processed" / "delhi_climate_daily_processed.csv"
+RAW_POWER_DIR = REPO_ROOT / "data" / "raw" / "power"
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 CACHE_TTL_SECONDS = 600
@@ -32,28 +32,38 @@ _cache: dict[str, Any] = {"fetched_at": 0.0, "payload": None}
 
 
 def _fallback_observations() -> dict[str, Any]:
-    """Use the newest row of the bundled NASA POWER Delhi history when live weather is unreachable."""
-    frame = pd.read_csv(PROCESSED_DATASET)
-    row = frame.iloc[-1]
-    observations = [
-        {
-            "location": city["name"],
-            "latitude": city["latitude"],
-            "longitude": city["longitude"],
-            "rainfall": float(row["rainfall_mm"]),
-            "temperature": float(row["temperature_c"]),
-            "humidity": float(row["relative_humidity_pct"]),
-            "pressure": float(row["surface_pressure_kpa"]),
-            "wind_speed": float(row["wind_speed_m_s"]),
-            "observed_at": f"{row['date']}T00:00:00Z",
-        }
-        for city in CITIES
-    ]
+    """Use the last day of the bundled NASA POWER record for each city.
+
+    That record carries rainfall, temperature, humidity and wind, but not surface
+    pressure, so pressure comes back as null instead of being invented.
+    """
+    observations = []
+    latest_date = ""
+    for city in CITIES:
+        key = city["name"].split(",")[0].lower()
+        with (RAW_POWER_DIR / f"{key}.csv").open() as handle:
+            row = list(csv.DictReader(handle))[-1]
+        stamp = row["date"]
+        latest_date = max(latest_date, stamp)
+        observations.append(
+            {
+                "location": city["name"],
+                "latitude": city["latitude"],
+                "longitude": city["longitude"],
+                "rainfall": float(row["PRECTOTCORR"]),
+                "temperature": float(row["T2M"]),
+                "humidity": float(row["RH2M"]),
+                "pressure": None,
+                "wind_speed": float(row["WS2M"]),
+                "observed_at": f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:]}T00:00:00Z",
+            }
+        )
     return {
         "demo": False,
         "source": (
-            "Live weather unavailable; showing the latest NASA POWER 2024 observation "
-            f"({row['date']}) for every city."
+            "Live weather unavailable; showing the last day of the bundled NASA POWER "
+            f"2000-2023 record ({latest_date[:4]}-{latest_date[4:6]}-{latest_date[6:]}) for every "
+            "city. Surface pressure is not in that record."
         ),
         "observations": observations,
     }

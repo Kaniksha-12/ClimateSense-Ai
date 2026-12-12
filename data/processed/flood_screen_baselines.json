@@ -1,0 +1,34 @@
+{
+ "method": "Each feature used alone as a score on the 2019-2023 test years, no fitting and no threshold tuning. Percentile features are already on a 0-1 scale.",
+ "test_years": "2019-2023",
+ "rows_test": 16434,
+ "event_days_test": 285,
+ "base_rate": 0.0173,
+ "features": {
+  "rain_1_pct": {
+   "roc_auc": 0.744,
+   "pr_auc": 0.072
+  },
+  "rain_3_pct": {
+   "roc_auc": 0.751,
+   "pr_auc": 0.101
+  },
+  "rain_7_pct": {
+   "roc_auc": 0.756,
+   "pr_auc": 0.101
+  },
+  "rain_30_pct": {
+   "roc_auc": 0.746,
+   "pr_auc": 0.072
+  },
+  "gwetroot_pct": {
+   "roc_auc": 0.69,
+   "pr_auc": 0.045
+  },
+  "gwetprof_pct": {
+   "roc_auc": 0.668,
+   "pr_auc": 0.046
+  }
+ },
+ "source": "data/processed/city_day_flood.csv.gz; labels from the India Flood Inventory v3"
+}

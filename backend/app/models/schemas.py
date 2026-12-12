@@ -106,43 +106,34 @@ class GISUnavailable(StrictModel):
 GISResponse = GISAvailable | GISUnavailable
 
 
-class ModelScoreRequest(StrictModel):
-    location: str | None = Field(default=None, max_length=160)
-    rainfall: float = Field(ge=0, le=2000, description="Rainfall in millimetres")
-    temperature: float = Field(ge=-50, le=60, description="Temperature in Celsius")
-    humidity: float = Field(ge=0, le=100, description="Relative humidity in percent")
-    pressure: float = Field(ge=50, le=110, description="Surface pressure in kPa")
-    wind_speed: float = Field(ge=0, le=120, description="Wind speed in m/s")
-
-
-class ModelScoreResponse(StrictModel):
-    location: str
-    risk_type: RiskType
-    risk_score: float = Field(ge=0, le=1)
-    risk_level: RiskLevel
-    model: str
-    data_notice: str | None = None
-    low_risk_threshold: float
-    high_risk_threshold: float
-    features: dict[str, float | None]
-
-
 class HistoryPoint(StrictModel):
     date: str
-    rainfall: float
-    temperature: float
-    humidity: float
-    wind_speed: float
-    pressure: float
-    risk_score: float = Field(ge=0, le=1)
-    risk_level: RiskLevel
+    index: float = Field(ge=0, le=1)
+    level: RiskLevel
+    documented_event_day: bool
 
 
 class HistoryResponse(StrictModel):
+    city: str
     location: str
-    demo: bool
+    window: dict[str, Any]
+    default_window: dict[str, Any]
+    record: dict[str, Any]
+    event_days: int
+    event_days_marked: list[str]
+    max_index: float | None = None
+    mean_index: float | None = None
     source: str
     items: list[HistoryPoint]
+
+
+class SeasonResponse(StrictModel):
+    month: int = Field(ge=1, le=12)
+    month_name: str
+    kind: Literal["climatology"]
+    note: str
+    source: str
+    items: list[dict[str, Any]]
 
 
 class ScreenScoreRequest(StrictModel):

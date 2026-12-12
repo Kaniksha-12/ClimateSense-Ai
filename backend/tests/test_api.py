@@ -105,8 +105,10 @@ def test_gis_endpoint_serves_model_scored_geojson(client: TestClient) -> None:
     features = data["data"]["features"]
     assert len(features) >= 5
     properties = features[0]["properties"]
-    assert {"location", "risk_type", "risk_score", "risk_level"} == set(properties)
+    assert {"location", "risk_type", "risk_score", "risk_level"} <= set(properties)
+    assert {"city", "model_probability", "data_as_of"} <= set(properties)
     assert all(0 <= feature["properties"]["risk_score"] <= 1 for feature in features)
+    assert all(feature["geometry"]["type"] == "Point" for feature in features)
 
 
 def test_frontend_cors_allows_prediction_submission(client: TestClient) -> None:
@@ -363,51 +365,14 @@ def test_mixed_batch_with_blank_location_is_rejected_atomically(client):
     assert not any(item["location"] == "Nagpur" for item in client.get("/api/alerts").json()["items"])
 
 
-def test_model_score_endpoint_returns_a_bounded_risk(client: TestClient) -> None:
-    response = client.post(
-        "/api/model/score",
-        json={
-            "location": "Test City",
-            "rainfall": 42.0,
-            "temperature": 27.5,
-            "humidity": 88.0,
-            "pressure": 99.8,
-            "wind_speed": 3.4,
-        },
-    )
-    data = response.json()
-
-    assert response.status_code == 200
-    assert 0 <= data["risk_score"] <= 1
-    assert data["risk_level"] in {"LOW", "MEDIUM", "HIGH"}
-    assert data["risk_type"] == "flood"
-    assert data["model"]
-    assert data["data_notice"]
-    assert data["features"]["rainfall"] == 42.0
-
-
-def test_model_score_endpoint_rejects_out_of_range_values(client: TestClient) -> None:
-    response = client.post(
-        "/api/model/score",
-        json={
-            "rainfall": 42.0,
-            "temperature": 27.5,
-            "humidity": 180.0,
-            "pressure": 99.8,
-            "wind_speed": 3.4,
-        },
-    )
-
-    assert response.status_code == 422
-
-
-def test_history_endpoint_returns_scored_daily_series(client: TestClient) -> None:
+def test_history_endpoint_returns_the_real_index_series(client: TestClient) -> None:
     response = client.get("/api/history?days=30")
     data = response.json()
 
     assert response.status_code == 200
-    assert data["location"] == "Delhi"
+    assert data["city"] == "Mumbai"
     assert len(data["items"]) == 30
     point = data["items"][0]
-    assert {"date", "rainfall", "temperature", "risk_score", "risk_level"} <= set(point)
-    assert all(0 <= item["risk_score"] <= 1 for item in data["items"])
+    assert {"date", "index", "level", "documented_event_day"} == set(point)
+    assert all(0 <= item["index"] <= 1 for item in data["items"])
+    assert "2000-2023" in data["source"]

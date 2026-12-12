@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import time
 from datetime import date, timedelta
 from pathlib import Path
@@ -29,6 +30,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 CDF_PATH = REPO_ROOT / "data" / "processed" / "power_cdf.json"
 BUNDLE_PATH = REPO_ROOT / "models" / "flood_screen_real.joblib"
 METRICS_PATH = REPO_ROOT / "data" / "processed" / "flood_screen_metrics.json"
+BASELINES_PATH = REPO_ROOT / "data" / "processed" / "flood_screen_baselines.json"
 REFERENCE_PATH = REPO_ROOT / "data" / "processed" / "flood_reference.json"
 SERIES_PATH = REPO_ROOT / "data" / "processed" / "flood_index_series.csv.gz"
 RAW_POWER_DIR = REPO_ROOT / "data" / "raw" / "power"
@@ -92,6 +94,60 @@ def backtest() -> dict[str, Any]:
     if _metrics is None:
         _metrics = json.loads(METRICS_PATH.read_text())
     return _metrics
+
+
+def baselines() -> dict[str, Any]:
+    """Single-feature baselines measured on the same 2019-2023 test years."""
+    return json.loads(BASELINES_PATH.read_text())
+
+
+def model_card() -> dict[str, Any]:
+    """What the RandomForest is, what it scored, and what it is not.
+
+    The bundle behind ``model_probability`` is described here and nowhere else.
+    The flood-stress index is a fixed-weight blend of percentiles and does not
+    call this model, so the two numbers on the page come from different places.
+    """
+    metrics = backtest()
+    single = baselines()
+    bundle = _load_bundle() or {}
+    forest = metrics["metrics"]["random_forest"]
+    return {
+        "model_name": "RandomForestClassifier",
+        "used_for": (
+            "model_probability, the separate event-day probability shown next to each city. "
+            "The flood-stress index does not use this model."
+        ),
+        "bundle": "models/flood_screen_real.joblib",
+        "trained_at": metrics["trained_at"],
+        "features": metrics["features"],
+        "label_definition": metrics["label_definition"],
+        "train_years": metrics["train_years"],
+        "test_years": metrics["test_years"],
+        "rows_train": metrics["rows_train"],
+        "rows_test": metrics["rows_test"],
+        "event_days_train": metrics["event_days_train"],
+        "event_days_test": metrics["event_days_test"],
+        "operating_threshold": float(bundle.get("threshold_high", metrics["threshold_high"])),
+        "threshold_definition": (
+            "The score at the 95th percentile of the training years, chosen before looking at "
+            "the test years."
+        ),
+        "backtest": metrics["metrics"],
+        "per_city": metrics["per_city"],
+        "index_backtest": metrics["index_backtest"],
+        "single_feature_baselines": single["features"],
+        "single_feature_method": single["method"],
+        "base_rate": forest["base_rate"],
+        "sources": metrics["sources"],
+        "limits": [
+            "Precision at the operating threshold is 0.11: most flagged days were false alarms.",
+            "Rainfall alone reaches a similar ROC-AUC and a higher PR-AUC, so the forest is a "
+            "modest gain over one rain threshold, not a large one.",
+            "River discharge, reservoir releases and drainage capacity are not inputs.",
+            "Delhi and Kolkata have too few labelled test days to score per city.",
+        ],
+    }
 
 
 _series = None
@@ -212,6 +268,10 @@ def recent(city_key: str) -> dict[str, Any]:
     now = time.time()
     if cached and now - cached["fetched_at"] < CACHE_TTL_SECONDS:
         return cached["payload"]
+    if os.getenv("CLIMATESENSE_OFFLINE") == "1":
+        payload = _local_power(city_key)
+        _recent_cache[city_key] = {"fetched_at": now, "payload": payload}
+        return payload
     try:
         payload = _fetch_power(city_key)
     except Exception:
@@ -351,6 +411,7 @@ def all_cities() -> dict[str, Any]:
         "weights": WEIGHTS,
         "index_bands": {"LOW": "<0.55", "MEDIUM": "0.55-0.80", "HIGH": ">=0.80"},
         "backtest": backtest(),
+        "baselines": baselines()["features"],
         "source": (
             "NASA POWER daily reanalysis (rainfall, root-zone soil moisture) ranked against each city's "
             "2000-2023 record; the backtest labels come from the India Flood Inventory v3."

@@ -1,150 +1,111 @@
-# ClimateSense AI Backend
+# ClimateSense AI backend
 
-FastAPI REST layer for the Member 4 dashboard. Conditions and risk overview data remain static examples. Prediction and alert records are stored locally in SQLite; the initial prediction and its alert are explicitly seeded demo data, not model output or live monitoring.
+FastAPI service behind the dashboard. It computes the flood-stress index, loads the RandomForest
+bundle, serves the bundled 2000-2023 record, and serves the built dashboard from `frontend/dist/`.
+
+Run from `backend/`. Nothing here is deployed yet.
 
 ## Setup
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # or requirements.txt for runtime only
 uvicorn app.main:app --reload
 ```
 
-Run from `backend/`. The API listens at `http://localhost:8000`; interactive OpenAPI documentation is at `/docs`.
+The API listens at `http://localhost:8000`, with OpenAPI at `/docs`. CORS permits the Vite
+dev/preview origins by default; set `CORS_ORIGINS` to a comma-separated list of exact origins for a
+deployment. Wildcards are rejected and credentials are not enabled.
 
-For local development, CORS permits the Vite dev/preview origins. For a deployed frontend, set `CORS_ORIGINS` to a comma-separated list of exact origins, such as `https://dashboard.example`. Wildcard origins are rejected; credentials are not enabled. No CORS environment variable is needed locally.
+Environment variables:
 
-An ASGI deployment can use `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `DATABASE_URL` and `CORS_ORIGINS` in the hosting environment. `/api/health` reports process availability and does not depend on GIS or ML sources.
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `DATABASE_URL` | `sqlite:///backend/data/climatesense.db` | Where prediction and alert records live |
+| `CORS_ORIGINS` | the four local Vite origins | Exact origins allowed to call the API |
+| `CLIMATESENSE_OFFLINE` | unset | `1` skips every network call and uses the bundled NASA POWER record, for tests and offline work |
 
-For tests, install `pip install -r requirements-dev.txt` and run `python -m pytest` from this directory.
+## Layout
 
-## API contracts
+| Path | Role |
+| --- | --- |
+| `app/main.py` | App, CORS, routers, `/api/health` and `/health`, static serving of `frontend/dist/` |
+| `app/routes/` | `conditions`, `risks`, `predictions`, `alerts`, `gis`, `screen`, `history`, `season`, `model` |
+| `app/services/stress_service.py` | The index: NASA POWER fetch and cache, percentiles, weights, the model card |
+| `app/services/series_service.py` | The bundled 2000-2023 record: `/api/history` windows and `/api/season` climatology |
+| `app/services/weather_service.py` | Live Open-Meteo conditions, cached 10 minutes, with the bundled record as fallback |
+| `app/services/risk_service.py` | Joins live weather to the index for the city list |
+| `app/services/gis_service.py` | The nine scored cities as a GeoJSON FeatureCollection |
+| `app/services/alert_service.py` | Alert rules and persistence |
+| `app/services/prediction_service.py` | Persistence for submitted prediction records |
+| `app/services/demo_data.py` | The one seeded record the persistence tests use; no model is behind it |
+| `app/models/schemas.py` | Pydantic contracts for every response |
 
-| Method | Path | Purpose | Status |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Service health | Real service status |
-| `GET` | `/api/conditions` | Current-conditions contract | Demo values |
-| `GET` | `/api/predictions` | Persisted prediction records | SQLite; includes seed demo record on first startup |
-| `POST` | `/api/predictions` | Validate and persist prediction records supplied by an integration | `202` accepted and persisted |
-| `GET` | `/api/gis` | Member 3 GeoJSON integration status/output | Unavailable; no GIS artifact is present on this branch |
-| `GET` | `/api/risks` | Dashboard risk overview records | Demo values |
-| `GET` | `/api/alerts` | Active persisted alert feed | SQLite; rule-based, not live monitoring |
+## Endpoints
 
-### Health
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health`, `/health` | `{"status":"ok"}`. Does not touch the network, the model or the database |
+| `GET` | `/api/conditions` | Current Delhi conditions from Open-Meteo, with `source` and `demo: false` |
+| `GET` | `/api/risks` | Nine cities: index, level, live weather, `model_probability`, `data_as_of` |
+| `GET` | `/api/predictions` | The same nine scores in the prediction shape, with coordinates |
+| `POST` | `/api/predictions` | Persist validated records (`202`); a HIGH record creates an alert |
+| `GET` | `/api/gis` | FeatureCollection of the nine cities at their own coordinates, coloured by level |
+| `GET` | `/api/alerts` | Active alerts, synced from the current scores; HIGH only, deduplicated |
+| `GET` | `/api/screen` | Method, weights, bands, backtest, baselines, per-city record, today's items |
+| `POST` | `/api/screen/score` | `{city, rainfall_1d, rainfall_7d}` scored against that city's climatology |
+| `GET` | `/api/screen/replay?date=` | Every city's index on a real date; 404 outside 2000-2023 |
+| `GET` | `/api/history?city=&days=&end=` | Index series for any city and end date; default the 90 days ending on its wettest day |
+| `GET` | `/api/season?month=` | Median index over every day of that month, 2000-2023, labelled a climatology |
+| `GET` | `/api/model` | The RandomForest behind `model_probability`: features, threshold, backtest, baselines, limits |
 
-`GET /api/health` returns `200`:
+There is no `/api/model/score`: the synthetic demo model it served is gone, along with
+`models/demo_flood_model.joblib`. Anything that scored a raw weather row through that model is not
+part of this API any more.
 
-```json
-{"status":"ok"}
-```
+### What the numbers mean
 
-### Conditions
+The index is a fixed-weight blend: `0.60 × excess(7-day rain) + 0.25 × excess(30-day rain) +
+0.15 × excess(1-day rain)`, multiplied by `0.55 + 0.45 × soil-moisture percentile`. Excess is 0 at
+the city's own 2000-2023 median and 1 at its wettest day. Bands are LOW under 0.55, MEDIUM 0.55 to
+0.80, HIGH at 0.80 and above. `model_probability` is a separate RandomForest over ten percentile
+and calendar features; it does not feed the index. Both backtests ship in `/api/model` and
+`/api/screen`, including the single-feature baselines that show how little the forest adds over one
+rain percentile.
 
-`GET /api/conditions` returns `200`:
+### History and season
 
-```json
-{
-	"location": "Pune",
-	"temperature": 28.5,
-	"humidity": 72,
-	"rainfall": 12.4,
-	"air_quality": 86,
-	"updated_at": null,
-	"demo": true,
-	"source": "Static demonstration values; not live conditions."
-}
-```
+`/api/history` reads `data/processed/flood_index_series.csv.gz` (one row per city and day,
+2000-2023) and returns `{date, index, level, documented_event_day}` per day. With no parameters it
+returns Mumbai, 90 days ending on 2014-07-31, its wettest day in the record. Any city key
+(`Chennai`) or label (`Chennai, Tamil Nadu`) works, and `end` accepts any date inside the record.
 
-`updated_at` is null until a dataset supplies an observation timestamp.
+`/api/season?month=7` returns, per city, the median, mean, 90th percentile and maximum index over
+every day of that month across the 24 years, with `kind: "climatology"` and a note saying it is not
+a forecast. December medians are 0.00-0.25 because it is dry; July medians are 0.23-0.75.
 
-### Predictions
+### Errors
 
-`GET /api/predictions` returns `200` with persisted records in the existing item contract:
+Validation failures return `422` with `detail: "Invalid request data"` and field-level `errors`.
+An unknown city or a date outside the record returns `404` with the reason. Location names are
+trimmed before persistence and alert deduplication, and a batch with one invalid record writes
+nothing.
 
-```json
-{
-	"demo": true,
-	"source": "Includes the seeded demo prediction; no ML model is connected.",
-	"items": [{
-		"location": "Pune",
-		"latitude": 18.5204,
-		"longitude": 73.8567,
-		"risk_type": "flood",
-		"risk_score": 0.82,
-		"risk_level": "HIGH"
-	}]
-}
-```
+## Persistence
 
-`POST /api/predictions` accepts `{"items": [<Prediction>, ...]}` using that record shape. A valid request returns `202` with `accepted: true` and `persisted: true`. Existing response item fields remain unchanged; database ids and timestamps are internal.
+SQLAlchemy with SQLite by default at `backend/data/climatesense.db`; set `DATABASE_URL` to move it.
+Startup creates missing `predictions` and `alerts` tables and never drops existing data. Free hosts
+reset the file when the instance restarts, which is fine because every score is recomputed from
+live weather or the bundled record.
 
-Example request:
-
-```json
-{"items":[{"location":"Pune","latitude":18.5204,"longitude":73.8567,"risk_type":"flood","risk_score":0.82,"risk_level":"HIGH"}]}
-```
-
-Example response (`202 Accepted`):
-
-```json
-{"accepted":true,"persisted":true,"message":"Prediction records were persisted.","items":[{"location":"Pune","latitude":18.5204,"longitude":73.8567,"risk_type":"flood","risk_score":0.82,"risk_level":"HIGH"}]}
-```
-
-Both routes use `app/services/prediction_service.py`. GET reads from the repository; POST persists validated input. The initial seed comes from the existing demo provider and is inserted only if the prediction table is empty. Replace the provider/ingest source with Member 2 ML output without changing the frontend response contract. Submissions are not claimed to be ML predictions.
-
-### GIS
-
-`GET /api/gis` returns `200` with an explicit unavailable status because no GeoJSON or GIS output directory is present on this branch:
-
-```json
-{"status":"unavailable","source":"gis","message":"GIS output is not available yet."}
-```
-
-The route delegates to `app/services/gis_service.py`. When Member 3 supplies a GeoJSON artifact and its location/interface is agreed, this adapter can return `{"status":"ok","source":"gis","data":<GeoJSON FeatureCollection>}`. The adapter must validate the source as GeoJSON and preserve its FeatureCollection and feature properties before serving it. GIS processing, transformation, and aggregation remain owned by Member 3.
-
-### Risks
-
-`GET /api/risks` returns `200` with `demo`, `source`, and `items`. Each item has `location`, `risk_type`, `risk_score`, and `risk_level`. Supported types are `flood`, `drought`, `heatwave`, and `air_quality`; levels are `LOW`, `MEDIUM`, and `HIGH`; scores are inclusive from `0` to `1`. The values are illustrative only, not risk assessments.
-
-Example response:
-
-```json
-{"demo":true,"source":"Static examples only; not real risk assessments.","items":[{"location":"Pune","risk_type":"flood","risk_score":0.82,"risk_level":"HIGH"}]}
-```
-
-### Alerts
-
-`GET /api/alerts` returns `200` with `demo`, `source`, and active alert items containing `id`, `location`, `risk_type`, `risk_level`, `message`, and `severity`. The response remains compatible with the dashboard; internal `created_at` and `active` fields are not added to the public item shape.
-
-Example response:
-
-```json
-{"demo":true,"source":"Includes seeded sample alerts; alerts are not real-time monitoring.","items":[{"id":"alert-001","location":"Pune","risk_type":"flood","risk_level":"HIGH","message":"High flood risk detected in Pune.","severity":"HIGH"}]}
-```
-
-If no alerts are active, the endpoint returns `200` with `items: []`. Alert generation is deterministic: only HIGH predictions create alerts; LOW and MEDIUM do not. An existing active alert with the same location, risk type, and risk level prevents another active duplicate. The database also enforces that active identity with a partial unique index. A future acknowledgement operation can set `active` false; no alert-management route is included in M5.
-
-## Validation and errors
-
-Location names are trimmed before persistence and alert deduplication; empty or whitespace-only names are rejected. A batch containing an invalid record is rejected before any predictions or alerts are written.
-
-Prediction input validates required fields, latitude `[-90, 90]`, longitude `[-180, 180]`, risk score `[0, 1]`, supported risk types, and risk/severity levels. Invalid request bodies return `422` JSON with `detail: "Invalid request data"` and field-level `errors`.
-
-## M5 Database
-
-SQLAlchemy uses local SQLite by default. The file is `backend/data/climatesense.db`; set `DATABASE_URL` to override it. For example, from `backend/`:
+## Tests
 
 ```bash
-DATABASE_URL=sqlite:///./data/local-dev.db uvicorn app.main:app --reload
+pytest                      # from the repository root, via pytest.ini
+python -m pytest            # or from this directory
 ```
 
-No `.env`, Docker, or PostgreSQL server is required. Startup creates missing `predictions` and `alerts` tables and never drops existing data. The prediction table stores id, location, latitude, longitude, risk type, score, level, creation time, and an internal demo marker. The alert table stores id, location, risk type, level, message, severity, creation time, active state, and an internal demo marker.
-
-The existing demo prediction is inserted only when the prediction table is empty. Its HIGH flood risk creates one sample alert. The seed is idempotent across restarts. Submitted records are marked as non-demo, but model provenance is not verified. Tests set `DATABASE_URL` to a temporary SQLite file and clean it up after the test session.
-
-The configured SQLAlchemy URL and ORM layer are replaceable for PostgreSQL. PostgreSQL is not part of this milestone; a future move should add its driver and schema migrations. Current startup uses `create_all`, which creates missing tables but does not migrate altered schemas.
-
-## Dataset, ML, and GIS integration
-
-Replace the conditions demo service with Member 1 dataset outputs and the prediction provider with Member 2 model outputs when their contracts are available. The API is a transport and validation layer only: it does not train models or calculate risks. `/api/gis` reports unavailable until Member 3 supplies a consumable GeoJSON/output interface; GIS boundary processing and aggregation remain outside this repository. Alert rules are deterministic and do not claim live monitoring.
+The suite covers the contracts above: the index bounds and weights, the score and replay routes,
+the model card and its baselines, history windows and rejections, the season climatology, the GIS
+layer's coordinates, the alert rules, prediction validation and CORS.

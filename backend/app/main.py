@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.routes import alerts, conditions, gis, history, model, predictions, risks, screen
+from app.routes import alerts, conditions, gis, history, model, predictions, risks, screen, season
 from app.config import get_cors_origins
 from app.db.database import initialize_database
 
@@ -37,10 +37,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="ClimateSense AI API",
     description=(
-        "Flood-risk intelligence API: the trained model scores live weather observations, "
-        "with an explicitly labeled demo-grade model notice."
+        "Flood-risk intelligence API. A fixed-weight flood-stress index scores each city against "
+        "its own 2000-2023 NASA POWER record, a RandomForest adds a separate event-day probability, "
+        "and the backtest behind both ships with every response."
     ),
-    version="0.4.0",
+    version="0.5.0",
     lifespan=lifespan,
 )
 
@@ -60,11 +61,22 @@ app.include_router(alerts.router, prefix="/api")
 app.include_router(model.router, prefix="/api")
 app.include_router(screen.router, prefix="/api")
 app.include_router(history.router, prefix="/api")
+app.include_router(season.router, prefix="/api")
+
+
+def _health() -> dict[str, str]:
+    return {"status": "ok"}
 
 
 @app.get("/api/health", tags=["system"])
 def health_check() -> dict[str, str]:
-    return {"status": "ok"}
+    return _health()
+
+
+@app.get("/health", tags=["system"], include_in_schema=False)
+def health_alias() -> dict[str, str]:
+    """Plain alias for hosts that want a root-level health check."""
+    return _health()
 
 
 @app.exception_handler(RequestValidationError)
