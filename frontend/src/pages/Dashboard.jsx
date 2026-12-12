@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import AlertList from '../components/AlertList.jsx'
 import AmbientBackground from '../components/AmbientBackground.jsx'
 import CityStrip from '../components/CityStrip.jsx'
@@ -28,7 +29,9 @@ function Dashboard() {
   const conditions = useApiResource(getConditions)
   const risks = useApiResource(getRisks)
   const alerts = useApiResource(getAlerts)
-  const history = useApiResource(getHistory)
+  const topCity = risks.data?.items?.[0]?.location
+  const historyRequest = useCallback((options) => getHistory(topCity, options), [topCity])
+  const history = useApiResource(historyRequest)
   const model = useApiResource(getModelInfo)
   const screen = useApiResource(getScreen)
 

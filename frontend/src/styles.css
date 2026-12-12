@@ -1655,3 +1655,46 @@ a:focus-visible,
 /* coverage card: the copy sets the height, so the kicker can never clip */
 .quote-card { min-height: 0; }
 .quote-copy { height: auto; min-height: clamp(210px, 26vw, 262px); padding: 28px 0 26px; justify-content: flex-end; }
+
+/* ---------- Real map, season toggle, index history ---------- */
+.map-visual { padding: 8px 0 0; }
+.map-svg { display: block; width: 100%; height: 100%; max-height: 360px; }
+.map-outline { fill: #0d3143; stroke: rgba(53, 214, 232, .45); stroke-width: 3; stroke-linejoin: round; }
+.map-dot { stroke: #082337; stroke-width: 5; }
+.map-dot.low, .map-dot-halo.low { fill: #35c6a5; }
+.map-dot.medium, .map-dot-halo.medium { fill: #f0bc69; }
+.map-dot.high, .map-dot-halo.high { fill: #ff6b5e; }
+.map-dot-halo { opacity: .18; }
+.map-legend { position: absolute; left: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 9px 11px; list-style: none; border: 1px solid rgba(133, 190, 211, .22); border-radius: 7px; background: rgba(8, 35, 55, .88); }
+.map-legend li { display: flex; align-items: center; gap: 8px; border: 0; padding: 0; color: #c4d9e4; font-size: 9px; font-weight: 600; letter-spacing: .3px; }
+.map-legend small { color: #83a7b9; font-weight: 500; letter-spacing: 0; }
+.map-legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.map-legend-dot.low { background: #35c6a5; }
+.map-legend-dot.medium { background: #f0bc69; }
+.map-legend-dot.high { background: #ff6b5e; }
+.map-ranked { display: flex; flex-direction: column; gap: 3px; margin: 10px 0 0; padding: 0; list-style: none; }
+.map-ranked li { display: flex; align-items: baseline; gap: 9px; border: 0; padding: 0; background: none; font-size: 10px; }
+.map-ranked li span { min-width: 78px; color: #9ab5c4; font-weight: 600; }
+.map-ranked li strong { color: #e3f5fc; font-variant-numeric: tabular-nums; }
+.map-ranked li em { font-style: normal; font-size: 8px; font-weight: 700; letter-spacing: .6px; }
+.map-ranked .level-low { color: #35c6a5; }
+.map-ranked .level-medium { color: #f0bc69; }
+.map-ranked .level-high { color: #ff6b5e; }
+
+.ig-toggle { display: inline-flex; margin-top: 16px; padding: 3px; border: 1px solid rgba(133, 190, 211, .22); border-radius: 999px; background: rgba(255, 255, 255, .05); }
+.ig-toggle button { padding: 7px 16px; border: 0; border-radius: 999px; background: transparent; color: #9ab5c4; font-family: inherit; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+.ig-toggle button.is-on { background: #35d6e8; color: #06212f; }
+.ig-toggle button:focus-visible { outline: 2px solid #35d6e8; outline-offset: 2px; }
+
+.trend-index { fill: none; stroke: #35d6e8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.trend-threshold { stroke: rgba(240, 188, 105, .5); stroke-width: 1; stroke-dasharray: 5 5; }
+.trend-event-dot { fill: #f0bc69; stroke: #082337; stroke-width: 1.2; }
+.trend-event-tick { fill: #f0bc69; opacity: .85; }
+.legend-dot.event { background: #f0bc69; }
+
+@media (max-width: 720px) {
+  .map-svg { max-height: 250px; }
+  .map-legend { left: 8px; bottom: 8px; padding: 6px 8px; }
+  .ig-toggle { width: 100%; justify-content: center; }
+  .map-ranked li span { min-width: 64px; }
+}

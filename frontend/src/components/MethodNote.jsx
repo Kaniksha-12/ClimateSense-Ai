@@ -6,6 +6,7 @@ function MethodNote({ resource }) {
   const data = resource.data
   const indexStats = data?.backtest?.index_backtest
   const forest = data?.backtest?.metrics?.random_forest
+  const rainAlone = data?.baselines?.rain_7_pct
 
   const cards = [
     {
@@ -27,9 +28,9 @@ function MethodNote({ resource }) {
     {
       num: '03 /',
       label: 'What it gets wrong',
-      title: forest ? `${forest.roc_auc.toFixed(2)} ROC-AUC on years it never saw.` : '—',
-      body: forest
-        ? `A RandomForest on the same features, trained on 2000 to 2018 and tested on 2019 to 2023. Precision at the top of its range is 0.11, so most of its loud days were false alarms. Recall is ${formatPct(forest.recall_at_10pct_false_alarm)} once we allow 10% false alarms. Rainfall alone gets 0.67 ROC-AUC, so the model is better than one rain threshold, and it is not magic.`
+      title: forest ? `${forest.roc_auc.toFixed(3)} ROC-AUC on years it never saw, ${forest.pr_auc.toFixed(3)} PR-AUC.` : '—',
+      body: forest && rainAlone
+        ? `A RandomForest on the same features, trained on 2000 to 2018 and tested on 2019 to 2023: ${forest.roc_auc.toFixed(3)} ROC-AUC and ${forest.pr_auc.toFixed(3)} PR-AUC against a ${formatPct(forest.base_rate)} base rate. Precision at its operating threshold is ${forest.precision_at_operating_threshold.toFixed(2)}, so most of its loud days were false alarms. Seven-day rainfall on its own gets ${rainAlone.roc_auc.toFixed(3)} ROC-AUC and ${rainAlone.pr_auc.toFixed(3)} PR-AUC, which is why the forest is a modest gain over one rain threshold and not magic.`
         : 'Loading the backtest…',
       chips: ['Time-based split', 'Labels from IFD v3'],
     },

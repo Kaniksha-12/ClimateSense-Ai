@@ -1,6 +1,8 @@
 # ClimateSense AI Dashboard
 
-React + Vite dashboard for the Member 4 integration foundation. It requests health, conditions, predictions, risks, alerts, and GIS status from FastAPI through the Vite `/api` development proxy. Prediction and alert values are displayed from their existing response contracts; sample rows are identified by backend-provided source text. The map panel displays the GIS API's unavailable state until Member 3 output is provided.
+React + Vite dashboard for the flood-stress API. It reads health, conditions, risks, alerts, the GIS layer, the screen, the index history and the month climatology from FastAPI through the Vite `/api` proxy. Every number on the page comes from a response: the city grid and the map both draw `/api/gis` and `/api/risks`, the trend card draws `/api/history`, and the Today / Typical July toggle switches the grid between today's index and `/api/season?month=7`.
+
+The map is an SVG India outline with the nine cities projected from their own GeoJSON coordinates (equirectangular, 33 px per degree, fitted to the outline's anchors) and coloured by level, with a legend. It is checked at 1280px and at 390px wide.
 
 ## Run
 
