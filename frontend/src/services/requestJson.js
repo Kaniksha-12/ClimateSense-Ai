@@ -1,4 +1,4 @@
-export const REQUEST_TIMEOUT_MS = 10000
+export const REQUEST_TIMEOUT_MS = 30000
 
 // Keep pending connections and response bodies bounded, and release resources on navigation.
 export async function requestJson(url, { signal, timeoutMs = REQUEST_TIMEOUT_MS, method = 'GET', body } = {}) {
