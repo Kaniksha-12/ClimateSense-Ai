@@ -4,17 +4,17 @@ Flood-stress scores for nine Indian cities, each measured against its own 24 yea
 
 ![ClimateSense AI dashboard](docs/dashboard.jpg)
 
-## 🚩 The problem
+## The problem
 
 Flooding is not just heavy rain. It is heavy rain on ground that is already full. Most dashboards show a rainfall number and leave the reader to guess what it means for a city.
 
-## 💡 What it does
+## What it does
 
 Every city is scored against its own record, never against another city. The index blends excess rain over 1, 7 and 30 days with how saturated the soil is, because the same rain on wet ground is the version that floods. The result falls into LOW, MEDIUM or HIGH.
 
 The dashboard shows the score on a map and a city grid, replays days that actually flooded, and prints the backtest next to the claim.
 
-## 🌟 What is in it
+## What is in it
 
 - Nine cities, each ranked against its own 2000-2023 record.
 - A flood-stress index with fixed weights, no fitting: 0.60 seven-day rain, 0.25 thirty-day, 0.15 one-day, scaled by root-zone soil moisture.
@@ -23,11 +23,11 @@ The dashboard shows the score on a map and a city grid, replays days that actual
 - The backtest on screen: 78,894 city-days, 1,151 documented flood days.
 - A form that scores your own rain numbers for one city.
 
-## 🧠 How it is built
+## How it is built
 
 FastAPI and a React + Vite dashboard, served by one process. NASA POWER daily data for 2000-2023, Open-Meteo for current conditions, and the India Flood Inventory v3 for the flood-day labels.
 
-## 🛠 Run it
+## Run it
 
 ```bash
 cd backend
@@ -44,7 +44,7 @@ npm run dev
 
 `pytest` from the repository root runs the backend suite. `cd frontend && npm test` runs the request-layer tests.
 
-## 🚧 What it is not
+## What it is not
 
 - Not a forecast. Every number describes a day that already happened, or today's observation.
 - No river data. GloFAS discharge needs a free Copernicus account, and reservoir releases, drainage and embankments are not modelled at all.
